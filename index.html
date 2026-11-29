@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f6591">
+<title>حسابداری سندی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mut:#6b7a90;--ac:#3f6591;--bd:#14213d;--lt:#e9e2cc;--dk:#1b2433}
+:root[data-t=dark]{--bg:#12151c;--card:#1c212c;--tx:#e8ecf3;--mut:#8f9bb0;--ac:#5b8fd0;--bd:#8f9bb0}
+:root[data-t=choc]{--bg:#efe3d0;--card:#f8f0e2;--tx:#3b2416;--mut:#7d6552;--ac:#6b3f27;--bd:#3b2416}
+:root[data-t=navy]{--bg:#1f2933;--card:#2a3644;--tx:#eef1f5;--mut:#a3b0bf;--ac:#c9a24b;--bd:#a3b0bf}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif}
+main{max-width:680px;margin:auto;padding:12px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+header h2{flex:1;font-size:18px;margin:0}
+.ib{padding:8px 14px;font-size:18px;line-height:1}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:transparent;border:1.5px solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+textarea{min-height:76px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}
+.ln{display:flex;gap:8px}.ln>*{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:var(--ac);color:#fff;cursor:pointer;margin:2px}
+button.g{background:transparent;color:var(--tx);border:1.5px solid var(--bd)}
+button.r{background:#b3261e}
+.big{font-size:22px;font-weight:800}.clock{font-size:32px;font-weight:800;direction:ltr;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{padding:16px 6px;font-size:16px}
+.stats{display:flex;gap:10px}.stats>div{flex:1}
+.chip{display:inline-block;min-width:70px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:600}
+.d{background:var(--lt);color:#000}.c{background:var(--dk);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--mut);text-align:right}
+.wrap{overflow-x:auto}.mut{color:var(--mut);font-size:13px}
+.warn{background:#b3261e;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+img.av{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1.5px solid var(--bd)}
+details{margin-bottom:8px}summary{font-weight:600;cursor:pointer;padding:6px 0}
+@media print{.np,header button{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var MN=['Fa','Or','Kh','Ti','Mo','Sh','Me','Ab','Az','De','Ba','Es'];
+var MF=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var CUR=['تومان','ریال','دلار','منات','لیر','سامانی (تاجیکستان)','سوم (ازبکستان)'];
+var SOC=['تلگرام','اینستاگرام','واتساپ','روبیکا','ایتا','بله'];
+var PG={home:'خانه',doc:'صدور سند',docs:'لیست اسناد',cust:'مشتریان / حساب‌ها',rep:'گزارش مشتری / حساب',notes:'یادداشت‌ها',inst:'یادآوری قسط',tools:'ابزار',mgmt:'مدیریت',help:'راهنمای نرم‌افزار'};
+var S={docs:[],cust:[],notes:[],inst:[],theme:'light',cur:'تومان',alert:500000,prof:{soc:{}},lic:{dur:'یک‌ماهه (رایگان)'},pin:''};
+try{var r=localStorage.getItem('sanad2')||localStorage.getItem('sanad1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+var tab='home',ed=-1,repC='',repQ='',repF='',repT='',unl=false,XD={};
+function save(){try{localStorage.setItem('sanad2',JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function num(s){return parseInt(String(s).replace(/[^\d]/g,''))||0}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pad(n){return('0'+n).slice(-2)}
+var CF={};function cf(c){return CF[c]||(CF[c]=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}))}
+function cal(c,d){var o={};cf(c).formatToParts(d).forEach(function(x){o[x.type]=+x.value});return{y:o.year,m:o.month,d:o.day}}
+function jal(d){return cal('persian',d)}
+function today(){var j=jal(new Date());return j.y+'/'+pad(j.m)+'/'+pad(j.d)}
+function parseD(s){var a=String(s).split('/').map(Number);return a.length==3&&a[1]>=1&&a[1]<=12&&a[2]>=1&&a[2]<=31&&a[0]>0?{y:a[0],m:a[1],d:a[2]}:null}
+function toDate(c,y,m,d){if(c=='gregory')return new Date(y,m-1,d,12);
+ var g=c=='persian'?y+621.5:y*0.970224+621.57,b=new Date(Math.floor(g),6,1,12);
+ for(var k=0;k<=520;k++)for(var s=-1;s<=1;s+=2){var t=new Date(b.getTime()+s*k*864e5),p=cal(c,t);if(p.y==y&&p.m==m&&p.d==d)return t}return null}
+function nextNo(ds){var p=parseD(ds);if(!p)return'';var k=p.y+'-'+p.m,mx=1000;S.docs.forEach(function(d){if(d.ym==k)mx=Math.max(mx,d.seq)});return MN[p.m-1]+(mx+1)}
+function bal(){var b={};S.docs.forEach(function(d){d.lines.forEach(function(l){b[l.c]=(b[l.c]||0)+(l.t=='pay'?l.a:-l.a)})});return b}
+function addCust(n){n=n.trim();if(n&&S.cust.every(function(c){return c.name!=n}))S.cust.push({name:n,job:'',addr:'',note:'',photo:'',logo:''})}
+
+/* ---------- routing: back/home buttons, hardware back, refresh stays ---------- */
+function show(t){tab=PG[t]?t:'home';ed=-1;render();scrollTo(0,0)}
+function nav(t){if(t==tab)return;var n=(history.state&&history.state.n||0)+1;history.pushState({t:t,n:n},'','#'+t);show(t)}
+function back(){var n=history.state&&history.state.n||0;if(n>0)history.back();else nav('home')}
+function goHome(){var n=history.state&&history.state.n||0;if(n>0)history.go(-n);else show('home')}
+window.addEventListener('popstate',function(e){show(e.state&&e.state.t||'home')});
+(function(){var t;if(history.state&&history.state.t)t=history.state.t;else{t=(location.hash||'').slice(1);if(!PG[t])t='home';history.replaceState({t:'home',n:0},'','#home');if(t!='home')history.pushState({t:t,n:1},'','#'+t)}tab=t})();
+
+/* ---------- exports ---------- */
+function xb(k,title,rows){XD[k]={t:title,r:rows};return '<div class="np"><button class="g" onclick="window.print()">چاپ / PDF</button><button class="g" onclick="ex(\''+k+'\',\'txt\')">متن</button><button class="g" onclick="ex(\''+k+'\',\'doc\')">Word</button><button class="g" onclick="ex(\''+k+'\',\'xls\')">Excel</button></div>'}
+function dl(n,m,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:m}));a.download=n;a.click()}
+function ex(k,kind){var x=XD[k],tx=x.t+'\n'+x.r.map(function(r){return r.join(' | ')}).join('\n');
+ if(kind=='txt'){if(navigator.share){navigator.share({title:x.t,text:tx}).catch(function(){})}else dl(x.t+'.txt','text/plain',tx)}
+ else if(kind=='xls')dl(x.t+'.csv','text/csv',x.r.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'));
+ else dl(x.t+'.doc','application/msword','<html dir="rtl"><meta charset="utf-8"><h3>'+esc(x.t)+'</h3><table border="1">'+x.r.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></html>')}
+
+/* ---------- shell ---------- */
+function render(){
+ document.documentElement.setAttribute('data-t',S.theme);
+ var h=tab=='home'?'':'<header class="np"><button class="g ib" onclick="back()" title="بازگشت">‹</button><h2>'+PG[tab]+'</h2><button class="g ib" onclick="goHome()" title="صفحه اصلی">⌂</button></header>';
+ $('app').innerHTML=h+({home:vHome,doc:vDoc,docs:vDocs,cust:vCust,rep:vRep,notes:vNotes,inst:vInst,tools:vTools,mgmt:vMgmt,help:vHelp})[tab]();
+ if(tab=='home')tick();
+}
+function vHome(){
+ var b=bal(),cr=0,db=0,over=[],t=today(),late=S.inst.filter(function(i){return i.due<=t}).length;
+ for(var k in b){if(b[k]>0)cr+=b[k];else{db-=b[k];if(-b[k]>S.alert)over.push(k)}}
+ return '<div class="card"><div class="clock" id="clk"></div><div class="mut" id="dt"></div></div>'
+ +(over.length?'<div class="warn">بدهی بیش از سقف هشدار: '+over.map(esc).join('، ')+'</div>':'')
+ +(late?'<div class="warn">'+late+' قسط سررسید شده یا امروز است</div>':'')
+ +'<div class="stats"><div class="card"><div class="mut">بدهی من</div><div class="big">'+fmt(db)+'</div><div class="mut">'+S.cur+'</div></div><div class="card"><div class="mut">طلب من</div><div class="big">'+fmt(cr)+'</div><div class="mut">'+S.cur+'</div></div></div>'
+ +'<div class="grid">'+['doc','docs','cust','rep','notes','inst','tools','mgmt','help'].map(function(k){return '<button onclick="nav(\''+k+'\')">'+PG[k]+'</button>'}).join('')+'</div>';
+}
+function tick(){var e=$('clk');if(!e||tab!='home')return;var n=new Date(),j=jal(n);e.textContent=n.toTimeString().slice(0,8);$('dt').textContent=j.d+' '+MF[j.m-1]+' '+j.y;setTimeout(tick,1000)}
+
+/* ---------- documents ---------- */
+function lineH(i,l){l=l||{c:'',t:'pay',a:''};return '<div class="ln"><div><label>نام مشتری / حساب</label><input list="cl" id="c'+i+'" value="'+esc(l.c)+'"></div><div><label>پرداخت / دریافت</label><select id="t'+i+'"><option value="pay"'+(l.t=='pay'?'':' ')+'>پرداخت</option><option value="rec"'+(l.t=='rec'?' selected':'')+'>دریافت</option></select><input id="a'+i+'" inputmode="numeric" placeholder="مبلغ" value="'+(l.a?fmt(l.a):'')+'" oninput="this.value=fmt(num(this.value))"></div></div>'}
+function vDoc(){
+ var D=ed>=0?S.docs[ed]:null,dt=D?D.date:today(),no=D?D.no:nextNo(dt);
+ return '<div class="card"><div class="row"><div><label>شماره سند</label><input id="dn" readonly value="'+no+'"></div><div><label>تاریخ سند</label><input id="dd" value="'+dt+'"'+(D?'':' onchange="$(\'dn\').value=nextNo(this.value)"')+'></div></div>'
+ +'<datalist id="cl">'+S.cust.map(function(c){return '<option value="'+esc(c.name)+'">'}).join('')+'</datalist>'+lineH(1,D&&D.lines[0])+lineH(2,D&&D.lines[1])
+ +'<label>شرح</label><textarea id="ds">'+esc(D?D.desc:'')+'</textarea><label>آلارم</label><input type="datetime-local" id="al" value="'+(D?D.alarm:'')+'">'
+ +'<button onclick="issue()">'+(D?'ذخیره ویرایش':'ثبت')+'</button><div id="msg" class="mut"></div></div>';
+}
+function issue(){
+ var ls=[1,2].map(function(i){return{c:$('c'+i).value.trim(),t:$('t'+i).value,a:num($('a'+i).value)}}),m=$('msg');
+ if(!ls[0].c||!ls[1].c||!ls[0].a||!ls[1].a){m.textContent='نام و مبلغ هر دو ردیف را وارد کنید.';return}
+ if(ls[0].c==ls[1].c){m.textContent='دو طرف سند باید متفاوت باشند.';return}
+ if(ls[0].a!=ls[1].a||ls[0].t==ls[1].t){m.textContent='مبلغ دو ردیف باید برابر باشد؛ یکی پرداخت و دیگری دریافت.';return}
+ var ds=$('dd').value,p=parseD(ds);if(!p){m.textContent='تاریخ را مثل 1405/07/07 وارد کنید.';return}
+ ls.forEach(function(l){addCust(l.c)});
+ if(ed>=0){var D=S.docs[ed];D.lines=ls;D.desc=$('ds').value;D.alarm=$('al').value;D.fired=0}
+ else{var no=nextNo(ds);S.docs.push({no:no,seq:+no.slice(2),ym:p.y+'-'+p.m,date:ds,lines:ls,desc:$('ds').value,alarm:$('al').value})}
+ save();ed=-1;nav('docs');
+}
+function vDocs(){
+ var q=repQ,L=S.docs.map(function(d,i){return{d:d,i:i}}).filter(function(x){return!q||(x.d.no+x.d.date+x.d.desc+x.d.lines[0].c+x.d.lines[1].c).indexOf(q)>=0});
+ L.sort(function(a,b){return a.d.ym<b.d.ym?1:-1});var cur='',h='<div class="card np"><input placeholder="جستجو: شماره، تاریخ، نام، شرح" value="'+esc(q)+'" onchange="repQ=this.value;render()"></div>',rows=[['شماره','تاریخ','حساب اول','حساب دوم','مبلغ','شرح']];
+ L.forEach(function(x){var d=x.d,p=d.ym.split('-');if(d.ym!=cur){cur=d.ym;h+='<h3>'+MF[p[1]-1]+' '+p[0]+'</h3>'}
+  rows.push([d.no,d.date,d.lines[0].c,d.lines[1].c,d.lines[0].a,d.desc]);
+  h+='<div class="card"><b>'+d.no+'</b> · '+d.date+(d.alarm?' ⏰':'')+'<div>'+esc(d.lines[0].c)+' ← → '+esc(d.lines[1].c)+'</div><div class="big">'+fmt(d.lines[0].a)+' <span class="mut">'+S.cur+'</span></div><div class="mut">'+esc(d.desc)+'</div><div class="np"><button class="g" onclick="editDoc('+x.i+')">ویرایش</button><button class="g r" onclick="delDoc('+x.i+')">حذف</button><button class="g" onclick="ex1('+x.i+')">ارسال</button></div></div>'});
+ return h+(L.length?xb('docs','لیست اسناد',rows):'<div class="mut">سندی نیست. از «صدور سند» شروع کنید.</div>');
+}
+function editDoc(i){ed=i;tab='doc';history.pushState({t:'doc',n:(history.state.n||0)+1},'','#doc');render()}
+function delDoc(i){if(confirm('این سند حذف شود؟')){S.docs.splice(i,1);save();render()}}
+function ex1(i){var d=S.docs[i];XD.one={t:'سند '+d.no,r:[['شماره',d.no],['تاریخ',d.date],[d.lines[0].c,(d.lines[0].t=='pay'?'پرداخت ':'دریافت ')+fmt(d.lines[0].a)],[d.lines[1].c,(d.lines[1].t=='pay'?'پرداخت ':'دریافت ')+fmt(d.lines[1].a)],['شرح',d.desc]]};ex('one','txt')}
+
+/* ---------- customers & report ---------- */
+function img(i,k,inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);S.cust[i][k]=c.toDataURL('image/jpeg',.7);save();render()};im.src=r.result};r.readAsDataURL(f)}
+function vCust(){
+ var q=repQ,h='<div class="card np"><label>مشتری جدید</label><div class="row"><input id="nc" placeholder="نام و نام خانوادگی"><button onclick="addC()">افزودن</button></div><input placeholder="جستجو: نام، شغل، آدرس" value="'+esc(q)+'" onchange="repQ=this.value;render()"></div>',rows=[['نام','شغل','آدرس','یادداشت']];
+ S.cust.forEach(function(c,i){if(q&&(c.name+c.job+c.addr+c.note).indexOf(q)<0)return;rows.push([c.name,c.job,c.addr,c.note]);
+  var f=function(k,p){return '<input placeholder="'+p+'" value="'+esc(c[k])+'" onchange="S.cust['+i+'].'+k+'=this.value;save()">'};
+  h+='<div class="card"><div class="row"><div>'+(c.photo?'<img class="av" src="'+c.photo+'">':'')+(c.logo?' <img class="av" src="'+c.logo+'">':'')+'</div><b>'+esc(c.name)+'</b></div>'+f('job','شغل')+f('addr','آدرس')+f('note','یادداشت')
+  +'<div class="np"><label class="mut">عکس پرسنلی <input type="file" accept="image/*" onchange="img('+i+',\'photo\',this)"></label><label class="mut">لوگو <input type="file" accept="image/*" onchange="img('+i+',\'logo\',this)"></label><button class="g" onclick="repC=\''+i+'\';nav(\'rep\')">گزارش</button><button class="g r" onclick="delC('+i+')">حذف</button></div></div>'});
+ return h+xb('cust','لیست مشتریان',rows);
+}
+function addC(){addCust($('nc').value);save();render()}
+function delC(i){if(S.docs.some(function(d){return d.lines.some(function(l){return l.c==S.cust[i].name})})){alert('این مشتری سند دارد و قابل حذف نیست.');return}if(confirm('حذف شود؟')){S.cust.splice(i,1);save();render()}}
+function vRep(){
+ var opts='<option value="">انتخاب مشتری…</option>'+S.cust.map(function(c,i){return '<option value="'+i+'"'+(String(i)==repC?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+ var h='<div class="card np"><select onchange="repC=this.value;render()">'+opts+'</select><input placeholder="جستجو: شماره یا شرح" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><div class="ln"><input placeholder="از تاریخ 1405/01/01" value="'+esc(repF)+'" onchange="repF=this.value;render()"><input placeholder="تا تاریخ" value="'+esc(repT)+'" onchange="repT=this.value;render()"></div></div>';
+ if(repC===''||!S.cust[repC])return h;
+ var nm=S.cust[repC].name,run=0,rows=[['سند','تاریخ','شرح','بدهکار','طلبکار','مانده']],tr='';
+ S.docs.forEach(function(d,i){d.lines.forEach(function(l){if(l.c!=nm)return;var s=l.t=='pay'?l.a:-l.a;run+=s;
+  if(repQ&&(d.no+d.date+d.desc).indexOf(repQ)<0)return;if(repF&&d.date<repF)return;if(repT&&d.date>repT)return;
+  rows.push([d.no,d.date,d.desc,s>0?fmt(l.a):'',s<0?fmt(l.a):'',fmt(Math.abs(run))]);
+  tr+='<tr><td>'+d.no+'</td><td>'+d.date+'</td><td>'+esc(d.desc)+'</td><td>'+(s>0?'<span class="chip d">'+fmt(l.a)+'</span>':'')+'</td><td>'+(s<0?'<span class="chip c">'+fmt(l.a)+'</span>':'')+'</td><td>'+fmt(Math.abs(run))+'</td><td class="np"><button class="g" onclick="editDoc('+i+')">ویرایش</button><button class="g r" onclick="delDoc('+i+')">حذف</button></td></tr>'})});
+ return h+'<div class="card"><b>'+esc(nm)+'</b> – مانده: '+fmt(Math.abs(run))+' '+S.cur+(run>0?' (بدهکار)':run<0?' (طلبکار)':'')+'<div class="wrap"><table><tr><th>سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>طلبکار</th><th>مانده</th><th class="np"></th></tr>'+tr+'</table></div>'+xb('rep','گزارش '+nm,rows)+'</div>';
+}
+
+/* ---------- notes ---------- */
+function vNotes(){
+ var N=ed>=0?S.notes[ed]:{t:'',x:'',al:''},rows=[['عنوان','متن','آلارم']];
+ var h='<div class="card np"><input id="nt" placeholder="عنوان" value="'+esc(N.t)+'"><textarea id="nx" placeholder="متن یادداشت">'+esc(N.x)+'</textarea><label>آلارم</label><input type="datetime-local" id="na" value="'+N.al+'"><button onclick="saveN()">'+(ed>=0?'ذخیره ویرایش':'ثبت یادداشت')+'</button></div>';
+ S.notes.forEach(function(n,i){rows.push([n.t,n.x,n.al]);h+='<div class="card"><b>'+esc(n.t)+'</b>'+(n.al?' ⏰ '+n.al.replace('T',' '):'')+'<div>'+esc(n.x)+'</div><div class="np"><button class="g" onclick="ed='+i+';render()">ویرایش</button><button class="g r" onclick="S.notes.splice('+i+',1);save();render()">حذف</button></div></div>'});
+ return h+xb('notes','یادداشت‌ها',rows);
+}
+function saveN(){var o={t:$('nt').value,x:$('nx').value,al:$('na').value};if(!o.t&&!o.x)return;if(ed>=0)S.notes[ed]=o;else S.notes.push(o);ed=-1;save();render()}
+
+/* ---------- installments ---------- */
+function vInst(){
+ var I=ed>=0?S.inst[ed]:{a:0,due:today(),d:''},t=today(),rows=[['مبلغ','سررسید','شرح']];
+ var h='<div class="card np"><input id="ia" inputmode="numeric" placeholder="مبلغ" value="'+(I.a?fmt(I.a):'')+'" oninput="this.value=fmt(num(this.value))"><input id="id" placeholder="تاریخ سررسید 1405/07/30" value="'+I.due+'"><input id="ix" placeholder="شرح" value="'+esc(I.d)+'"><button onclick="saveI()">+ ثبت</button></div>';
+ S.inst.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return a.x.due<b.x.due?-1:1}).forEach(function(o){var x=o.x;rows.push([x.a,x.due,x.d]);
+  h+='<div class="card" style="'+(x.due<=t?'border-color:#b3261e':'')+'"><div class="big">'+fmt(x.a)+' <span class="mut">'+S.cur+'</span></div>سررسید: '+x.due+(x.due<=t?' ⚠️':'')+'<div class="mut">'+esc(x.d)+'</div><div class="np"><button class="g" onclick="ed='+o.i+';render()">ویرایش</button><button class="g r" onclick="S.inst.splice('+o.i+',1);save();render()">حذف</button></div></div>'});
+ return h+xb('inst','یادآوری اقساط',rows);
+}
+function saveI(){var o={a:num($('ia').value),due:$('id').value.trim(),d:$('ix').value};if(!o.a||!parseD(o.due)){alert('مبلغ و تاریخ معتبر وارد کنید.');return}if(ed>=0)S.inst[ed]=o;else S.inst.push(o);ed=-1;save();render()}
+
+/* ---------- tools ---------- */
+function vTools(){
+ var o=function(v,t){return '<option value="'+v+'">'+t+'</option>'};
+ return '<div class="card"><b>ماشین حساب سود</b><input id="p1" inputmode="numeric" placeholder="قیمت خرید" oninput="this.value=fmt(num(this.value))"><input id="p2" inputmode="numeric" placeholder="قیمت فروش" oninput="this.value=fmt(num(this.value))"><button onclick="calcP()">محاسبه</button><div id="o1"></div></div>'
+ +'<div class="card"><b>محاسبه قسط</b><input id="q1" inputmode="numeric" placeholder="مبلغ وام / کل" oninput="this.value=fmt(num(this.value))"><input id="q2" inputmode="decimal" placeholder="سود سالانه درصد (۰ = بدون سود)"><input id="q3" inputmode="numeric" placeholder="تعداد ماه"><button onclick="calcQ()">محاسبه</button><div id="o2"></div></div>'
+ +'<div class="card"><b>محاسبه چک (ارزش فعلی)</b><input id="k1" inputmode="numeric" placeholder="مبلغ چک" oninput="this.value=fmt(num(this.value))"><input id="k2" inputmode="numeric" placeholder="تعداد روز تا سررسید"><input id="k3" inputmode="decimal" placeholder="نرخ تنزیل ماهانه درصد"><button onclick="calcK()">محاسبه</button><div id="o3"></div></div>'
+ +'<div class="card"><b>مبدل تاریخ</b><select id="v0">'+o('persian','شمسی')+o('gregory','میلادی')+o('islamic-umalqura','قمری')+'</select><div class="ln"><input id="v1" inputmode="numeric" placeholder="سال"><input id="v2" inputmode="numeric" placeholder="ماه"><input id="v3" inputmode="numeric" placeholder="روز"></div><button onclick="calcV()">تبدیل</button> <button class="g" onclick="todayV()">امروز</button><div id="o4"></div></div>';
+}
+function calcP(){var a=num($('p1').value),b=num($('p2').value);$('o1').innerHTML=a&&b?'سود: <b>'+fmt(b-a)+'</b> '+S.cur+'<br>درصد از خرید: '+((b-a)/a*100).toFixed(1)+'٪ · درصد از فروش: '+((b-a)/b*100).toFixed(1)+'٪':'مقادیر را وارد کنید'}
+function calcQ(){var P=num($('q1').value),r=parseFloat($('q2').value||0)/1200,n=parseInt($('q3').value),m=r?P*r/(1-Math.pow(1+r,-n)):P/n;$('o2').innerHTML=P&&n?'قسط ماهانه: <b>'+fmt(m)+'</b> '+S.cur+'<br>مجموع بازپرداخت: '+fmt(m*n):'مقادیر را وارد کنید'}
+function calcK(){var a=num($('k1').value),d=parseInt($('k2').value),r=parseFloat($('k3').value)/100,v=a/(1+r*d/30);$('o3').innerHTML=a&&d&&r?'ارزش فعلی: <b>'+fmt(v)+'</b> '+S.cur+'<br>مبلغ تنزیل: '+fmt(a-v):'مقادیر را وارد کنید'}
+function todayV(){var n=new Date(),c=$('v0').value,p=cal(c,n);$('v1').value=p.y;$('v2').value=p.m;$('v3').value=p.d}
+function calcV(){var d=toDate($('v0').value,+$('v1').value,+$('v2').value,+$('v3').value);if(!d){$('o4').textContent='تاریخ نامعتبر';return}
+ var s=cal('persian',d),g=cal('gregory',d),q=cal('islamic-umalqura',d);$('o4').innerHTML='شمسی: <b>'+s.y+'/'+pad(s.m)+'/'+pad(s.d)+'</b> ('+MF[s.m-1]+')<br>میلادی: <b>'+g.y+'/'+pad(g.m)+'/'+pad(g.d)+'</b><br>قمری: <b>'+q.y+'/'+pad(q.m)+'/'+pad(q.d)+'</b>'}
+
+/* ---------- management ---------- */
+function pf(k,p,t){return '<input '+(t?'type="'+t+'" ':'')+'placeholder="'+p+'" value="'+esc(S.prof[k])+'" onchange="S.prof.'+k+'=this.value;save()">'}
+function vMgmt(){
+ var th=[['light','روشن'],['dark','تاریک'],['choc','کرم شکلاتی'],['navy','سرمه‌ای / زغالی']],so=S.prof.soc;
+ var h='<details class="card" open><summary>پروفایل مدیر</summary>'+pf('name','نام')+pf('family','نام خانوادگی')+pf('phone','شماره تلفن','tel')+pf('job','شغل')+pf('addr','آدرس')+pf('email','ایمیل','email')+pf('note','یادداشت')
+ +'<select onchange="if(this.value){S.prof.soc[this.value]=S.prof.soc[this.value]||\'\';save();render()}"><option value="">افزودن آیدی پیام‌رسان…</option>'+SOC.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'
+ +Object.keys(so).map(function(k){return '<label>'+k+'</label><input dir="ltr" value="'+esc(so[k])+'" onchange="S.prof.soc[\''+k+'\']=this.value;save()">'}).join('')+'</details>'
+ +'<details class="card"><summary>پوسته و واحد پول</summary><label>پوسته</label><select onchange="S.theme=this.value;save();render()">'+th.map(function(t){return '<option value="'+t[0]+'"'+(S.theme==t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><label>واحد پول</label><select onchange="S.cur=this.value;save();render()">'+CUR.map(function(c){return '<option'+(c==S.cur?' selected':'')+'>'+c+'</option>'}).join('')+'</select><label>سقف هشدار بدهی</label><input inputmode="numeric" value="'+fmt(S.alert)+'" oninput="this.value=fmt(num(this.value))" onchange="S.alert=num(this.value);save()"></details>';
+ var L=S.lic,D=['یک‌ماهه (رایگان)','۶ ماهه','۹ ماهه','یک‌ساله','دو ساله','دائمی'];
+ h+='<details class="card"><summary>لایسنس 🔒</summary>';
+ if(!unl)h+='<button onclick="unlock()">ورود با رمز مدیر</button>';
+ else h+='<label>شماره اختصاصی مشتری</label><input dir="ltr" value="'+esc(L.id)+'" onchange="S.lic.id=this.value;save()"><label>نام مشتری</label><input value="'+esc(L.name)+'" onchange="S.lic.name=this.value;save()"><label>مدت لایسنس</label><select onchange="S.lic.dur=this.value;save()">'+D.map(function(d){return '<option'+(d==L.dur?' selected':'')+'>'+d+'</option>'}).join('')+'</select><button class="g" onclick="unl=false;render()">قفل</button> <button class="g" onclick="setPin()">تغییر رمز</button>';
+ return h+'</details>';
+}
+function unlock(){if(!S.pin){setPin();return}var p=prompt('رمز مدیر:');if(p===S.pin){unl=true;render()}else if(p!==null)alert('رمز اشتباه است')}
+function setPin(){var p=prompt('رمز جدید مدیر (حداقل ۴ کاراکتر):');if(p&&p.length>=4){S.pin=p;unl=true;save();render()}}
+
+/* ---------- help ---------- */
+function vHelp(){
+ var H=[['صدور سند','در «صدور سند» دو ردیف حساب با پرداخت/دریافت و مبلغ برابر بنویسید. شماره سند خودکار است: دو حرف ماه + عدد از ۱۰۰۱ (مثلاً Ab1001 برای آبان). با تغییر تاریخ، شماره متناسب با ماه تغییر می‌کند.'],
+ ['مشتری بدهکار و طلبکار','«پرداخت» به یک حساب او را بدهکار می‌کند و «دریافت» او را طلبکار. بدهکار با کادر روشن و متن سیاه، طلبکار با کادر تیره و متن سفید نمایش داده می‌شود.'],
+ ['ویرایش و حذف','از «لیست اسناد» یا «گزارش مشتری» هر سند را ویرایش یا حذف کنید. اسناد بر اساس سال و ماه دسته‌بندی شده‌اند.'],
+ ['ارسال و چاپ','در هر لیست دکمه‌های چاپ/PDF، متن، Word و Excel هست. برای PDF در پنجره چاپ «ذخیره به‌صورت PDF» را انتخاب کنید.'],
+ ['آلارم','برای سند و یادداشت می‌توان آلارم گذاشت؛ تا وقتی برنامه باز است در زمان تعیین‌شده هشدار می‌دهد.'],
+ ['قسط و ابزار','«یادآوری قسط» مبلغ و سررسید را نگه می‌دارد و اقساط سررسیدشده در خانه هشدار می‌دهند. ابزارها: سود، قسط، چک و مبدل تاریخ.'],
+ ['پشتیبان‌گیری','داده‌ها روی همین مرورگر ذخیره می‌شوند. به‌طور منظم از لیست‌ها خروجی Excel بگیرید.']];
+ return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut">نسخه Ver2.0Azar</div>';
+}
+
+setInterval(function(){var n=Date.now();S.docs.concat(S.notes).forEach(function(d){if(d.alarm!==undefined&&d.alarm&&!d.fired&&new Date(d.alarm).getTime()<=n){d.fired=1;save();alert('⏰ آلارم: '+(d.no||d.t||'')+'\n'+(d.desc||d.x||''))}else if(d.al&&!d.fired&&new Date(d.al).getTime()<=n){d.fired=1;save();alert('⏰ '+d.t+'\n'+d.x)}})},15000);
+render();
+</script>
+</body>
+</html>
