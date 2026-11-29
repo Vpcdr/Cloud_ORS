@@ -12,6 +12,12 @@
 :root[data-t=choc]{--bg:#efe3d0;--card:#f8f0e2;--tx:#3b2416;--mut:#7d6552;--ac:#6b3f27;--bd:#3b2416}
 :root[data-t=navy]{--bg:#1f2933;--card:#2a3644;--tx:#eef1f5;--mut:#a3b0bf;--ac:#c9a24b;--bd:#a3b0bf}
 *{box-sizing:border-box}
+:root{--red:#c62828;--grn:#2e7d32;--amb:#b26a00;--blu:#1565c0}
+:root[data-t=dark],:root[data-t=navy]{--red:#ff6b6b;--grn:#5fd38a;--amb:#ffb74d;--blu:#7db4ff}
+.nr{color:var(--red);font-weight:800}.ng{color:var(--grn);font-weight:800}.na{color:var(--amb);font-weight:800}.nb{color:var(--blu);font-weight:800}
+.rw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);margin-bottom:8px}
+.rt{flex:1;min-width:130px}.rt .mut{margin-top:2px}.rr{font-weight:800}.rb{display:flex}.sm{padding:5px 10px;font-size:13px}
+.sg{position:absolute;z-index:5;left:0;right:0;background:var(--card);border:1.5px solid var(--bd);border-radius:10px;top:100%;margin-top:-6px}.si{padding:8px 10px;border-bottom:1px solid var(--mut)}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif}
 main{max-width:680px;margin:auto;padding:12px}
@@ -47,7 +53,7 @@ var MN=['Fa','Or','Kh','Ti','Mo','Sh','Me','Ab','Az','De','Ba','Es'];
 var MF=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 var CUR=['تومان','ریال','دلار','منات','لیر','سامانی (تاجیکستان)','سوم (ازبکستان)'];
 var SOC=['تلگرام','اینستاگرام','واتساپ','روبیکا','ایتا','بله'];
-var PG={home:'خانه',doc:'صدور سند',docs:'لیست اسناد',cust:'مشتریان / حساب‌ها',rep:'گزارش مشتری / حساب',bal:'تراز حساب‌ها',notes:'یادداشت‌ها',inst:'یادآوری قسط',tools:'ابزار',mgmt:'مدیریت',help:'راهنمای نرم‌افزار'};
+var PG={home:'خانه',doc:'صدور سند',docs:'لیست اسناد',cust:'مشتریان / حساب‌ها',rep:'گزارش مشتری / حساب',dview:'مشاهده سند',cview:'مشتری',iview:'قسط',nview:'یادداشت',rview:'گزارش حساب',prof:'پروفایل مدیر',bal:'تراز حساب‌ها',notes:'یادداشت‌ها',inst:'یادآوری قسط',tools:'ابزار',mgmt:'مدیریت',help:'راهنمای نرم‌افزار'};
 var S={docs:[],cust:[],notes:[],inst:[],theme:'light',cur:'تومان',alert:500000,prof:{soc:{}},lic:{dur:'یک‌ماهه (رایگان)'},pin:''};
 try{var r=localStorage.getItem('sanad2')||localStorage.getItem('sanad1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.first=S.first||Date.now();
@@ -72,7 +78,7 @@ function bal(){var b={};S.docs.forEach(function(d){d.lines.forEach(function(l){b
 function addCust(n,t){n=n.trim();if(n&&S.cust.every(function(c){return c.name!=n}))S.cust.push({type:t||'مشتری',name:n,job:'',addr:'',note:'',photo:'',logo:''})}
 
 /* ---------- routing: back/home buttons, hardware back, refresh stays ---------- */
-function show(t){tab=PG[t]?t:'home';ed=-1;render();scrollTo(0,0)}
+function show(t){tab=PG[t]?t:'home';ed=-1;repQ='';repF='';repT='';if(tab=='doc')initDL(-1);render();scrollTo(0,0)}
 function nav(t){if(t==tab)return;var n=(history.state&&history.state.n||0)+1;history.pushState({t:t,n:n},'','#'+t);show(t)}
 function back(){var n=history.state&&history.state.n||0;if(n>0)history.back();else nav('home')}
 function goHome(){var n=history.state&&history.state.n||0;if(n>0)history.go(-n);else show('home')}
@@ -91,104 +97,117 @@ function ex(k,kind){var x=XD[k],tx=x.t+'\n'+x.r.map(function(r){return r.join(' 
 /* ---------- shell ---------- */
 function render(){
  document.documentElement.setAttribute('data-t',S.theme);
- if(lk()){$('app').innerHTML='<div class="card"><h2>ورود</h2><input type="password" id="lp" placeholder="رمز ورود"><button onclick="tryL()">ورود</button></div>';return}
+ if(lk()){$('app').innerHTML='<div class="card"><h2>ورود</h2><input type="password" id="lp" placeholder="رمز ورود"><button onclick="tryL()">ورود</button> <button class="g" onclick="recover(\'app\')">فراموشی رمز</button></div>';return}
  var h=tab=='home'?'':'<header class="np"><button class="g ib" onclick="back()" title="بازگشت">‹</button><h2>'+PG[tab]+'</h2><button class="g ib" onclick="goHome()" title="صفحه اصلی">⌂</button></header>';
- $('app').innerHTML=h+({home:vHome,doc:vDoc,docs:vDocs,cust:vCust,rep:vRep,bal:vBal,notes:vNotes,inst:vInst,tools:vTools,mgmt:vMgmt,help:vHelp})[tab]();
- if(tab=='home')tick();
+ $('app').innerHTML=h+({home:vHome,doc:vDoc,docs:vDocs,cust:vCust,rep:vRep,bal:vBal,dview:vDview,cview:vCview,iview:vIview,nview:vNview,rview:vRview,prof:vProf,notes:vNotes,inst:vInst,tools:vTools,mgmt:vMgmt,help:vHelp})[tab]();
+ if(tab=='home')tick();if(tab=='doc')diff();
 }
 function vHome(){
  var b=bal(),cr=0,db=0,over=[],t=today(),late=S.inst.filter(function(i){return i.due<=t}).length;
  for(var k in b){if(b[k]>0)cr+=b[k];else{db-=b[k];if(-b[k]>S.alert)over.push(k)}}
- return '<div class="card"><div class="clock" id="clk"></div><div class="mut" id="dt"></div></div>'
+ return '<div class="card">'+(S.prof.name||S.prof.family?'<div><b>👤 '+esc((S.prof.name||'')+' '+(S.prof.family||''))+'</b> <span class="mut">'+esc([S.prof.job,S.prof.phone].filter(Boolean).join(' · '))+'</span></div>':'<div class="mut">پروفایل مدیر را از «مدیریت» تکمیل کنید</div>')+'<div class="clock" id="clk"></div><div class="mut" id="dt"></div></div>'
  +(over.length?'<div class="warn">بدهی بیش از سقف هشدار: '+over.map(esc).join('، ')+'</div>':'')
  +(late?'<div class="warn">'+late+' قسط سررسید شده یا امروز است</div>':'')+licW()
- +'<div class="stats"><div class="card"><div class="mut">بدهی من</div><div class="big">'+fmt(db)+'</div><div class="mut">'+S.cur+'</div></div><div class="card"><div class="mut">طلب من</div><div class="big">'+fmt(cr)+'</div><div class="mut">'+S.cur+'</div></div></div>'
+ +'<div class="stats"><div class="card"><div class="mut">بدهی من</div><div class="big nr">'+fmt(db)+'</div><div class="mut">'+S.cur+'</div></div><div class="card"><div class="mut">طلب من</div><div class="big ng">'+fmt(cr)+'</div><div class="mut">'+S.cur+'</div></div></div>'
  +'<div class="grid">'+['doc','docs','cust','rep','bal','notes','inst','tools','mgmt','help'].map(function(k){return '<button onclick="nav(\''+k+'\')">'+PG[k]+'</button>'}).join('')+'</div>';
 }
 function tick(){var e=$('clk');if(!e||tab!='home')return;var n=new Date(),j=jal(n);e.textContent=n.toTimeString().slice(0,8);$('dt').textContent=j.d+' '+MF[j.m-1]+' '+j.y;setTimeout(tick,1000)}
 
 /* ---------- documents ---------- */
-function lineH(i,l){l=l||{c:'',t:i==1?'pay':'rec',a:''};return '<div class="card" style="padding:8px"><div class="ln"><input list="cl" id="c'+i+'" placeholder="نام مشتری / حساب" value="'+esc(l.c)+'" style="flex:2"><select id="t'+i+'" onchange="sync('+i+')" style="flex:1.3"><option value="pay"'+(l.t=='pay'?' selected':'')+'>پرداخت به او</option><option value="rec"'+(l.t=='rec'?' selected':'')+'>دریافت از او</option></select></div>'+(i==1?'<input id="a1" inputmode="numeric" placeholder="مبلغ" value="'+(l.a?fmt(l.a):'')+'" oninput="this.value=fmt(num(this.value));$(\'a2\').value=this.value">':'<input id="a2" readonly placeholder="مبلغ (برابر ردیف اول)" value="'+(l.a?fmt(l.a):'')+'">')+'</div>'}
-function sync(i){var o=i==1?2:1;$('t'+o).value=$('t'+i).value=='pay'?'rec':'pay'}
-function dc(d){return d.lines[0].t=='pay'?[d.lines[0].c,d.lines[1].c]:[d.lines[1].c,d.lines[0].c]}
-function vDoc(){
- var D=ed>=0?S.docs[ed]:null,dt=D?D.date:today(),no=D?D.no:nextNo(dt);
- return '<div class="card"><div class="row"><div><label>شماره سند</label><input id="dn" readonly value="'+no+'"></div><div><label>تاریخ سند</label><input id="dd" value="'+dt+'"'+(D?'':' onchange="$(\'dn\').value=nextNo(this.value)"')+'></div></div>'
- +'<datalist id="cl">'+S.cust.map(function(c){return '<option value="'+esc(c.name)+'">'}).join('')+'</datalist>'+lineH(1,D&&D.lines[0])+lineH(2,D&&D.lines[1])
- +'<label>شرح</label><textarea id="ds">'+esc(D?D.desc:'')+'</textarea><label>آلارم</label><input type="datetime-local" id="al" value="'+(D?D.alarm:'')+'">'
- +'<button onclick="issue()">'+(D?'ذخیره ویرایش':'ثبت')+'</button><div id="msg" class="mut"></div></div>';
-}
-function issue(){
- var ls=[1,2].map(function(i){return{c:$('c'+i).value.trim(),t:$('t'+i).value,a:num($('a'+i).value)}}),m=$('msg');
- if(!ls[0].c||!ls[1].c||!ls[0].a||!ls[1].a){m.textContent='نام و مبلغ هر دو ردیف را وارد کنید.';return}
- if(ls[0].c==ls[1].c){m.textContent='دو طرف سند باید متفاوت باشند.';return}
- if(ls[0].a!=ls[1].a||ls[0].t==ls[1].t){m.textContent='مبلغ دو ردیف باید برابر باشد؛ یکی پرداخت و دیگری دریافت.';return}
- var ds=$('dd').value,p=parseD(ds);if(!p){m.textContent='تاریخ را مثل 1405/07/07 وارد کنید.';return}
- ls.forEach(function(l){addCust(l.c)});
- if(ed>=0){var D=S.docs[ed];D.lines=ls;D.desc=$('ds').value;D.alarm=$('al').value;D.fired=0}
- else{var no=nextNo(ds);S.docs.push({no:no,seq:+no.slice(2),ym:p.y+'-'+p.m,date:ds,lines:ls,desc:$('ds').value,alarm:$('al').value})}
- save();ed=-1;nav('docs');
-}
-function vDocs(){
- var q=repQ,L=S.docs.map(function(d,i){return{d:d,i:i}}).filter(function(x){return!q||(x.d.no+x.d.date+x.d.desc+x.d.lines[0].c+x.d.lines[1].c).indexOf(q)>=0});
- L.sort(function(a,b){return a.d.ym<b.d.ym?1:-1});var cur='',h='<div class="card np"><input placeholder="جستجو: شماره، تاریخ، نام، شرح" value="'+esc(q)+'" onchange="repQ=this.value;render()"></div>',rows=[['شماره','تاریخ','بدهکار','بستانکار','مبلغ','شرح']];
- L.forEach(function(x){var d=x.d,p=d.ym.split('-');if(d.ym!=cur){cur=d.ym;h+='<h3>'+MF[p[1]-1]+' '+p[0]+'</h3>'}
-  rows.push([d.no,d.date,dc(d)[0],dc(d)[1],d.lines[0].a,d.desc]);
-  h+='<div class="card"><b>'+d.no+'</b> · '+d.date+(d.alarm?' ⏰':'')+'<div><span class="chip d">'+esc(dc(d)[0])+'</span> <span class="chip c">'+esc(dc(d)[1])+'</span></div><div class="big">'+fmt(d.lines[0].a)+' <span class="mut">'+S.cur+'</span></div><div class="mut">'+esc(d.desc)+'</div><div class="np"><button class="g" onclick="editDoc('+x.i+')">ویرایش</button><button class="g r" onclick="delDoc('+x.i+')">حذف</button><button class="g" onclick="ex1('+x.i+')">ارسال</button></div></div>'});
- return h+(L.length?xb('docs','لیست اسناد',rows):'<div class="mut">سندی نیست. از «صدور سند» شروع کنید.</div>');
-}
-function editDoc(i){ed=i;tab='doc';history.pushState({t:'doc',n:(history.state.n||0)+1},'','#doc');render()}
-function delDoc(i){if(confirm('این سند حذف شود؟')){S.docs.splice(i,1);save();render()}}
-function ex1(i){var d=S.docs[i];XD.one={t:'سند '+d.no,r:[['شماره',d.no],['تاریخ',d.date],[d.lines[0].c,(d.lines[0].t=='pay'?'پرداخت به او ':'دریافت از او ')+fmt(d.lines[0].a)],[d.lines[1].c,(d.lines[1].t=='pay'?'پرداخت به او ':'دریافت از او ')+fmt(d.lines[1].a)],['شرح',d.desc]]};ex('one','txt')}
+var V={e:0},DL=[{c:'',t:'pay',a:0},{c:'',t:'rec',a:0}];
+function nz(s){return String(s==null?'':s).replace(/ي/g,'ی').replace(/ك/g,'ک').trim().toLowerCase()}
+function op(pg,i,e){V[pg]=i;V.e=e;nav(pg)}
+function nf(){return '<div class="card">موردی پیدا نشد. <button onclick="goHome()">صفحه اصلی</button></div>'}
+function rw(t,s,r,v,e){return '<div class="rw"><div class="rt"><b>'+t+'</b><div class="mut">'+s+'</div></div><div class="rr">'+r+'</div><div class="rb"><button class="g sm" onclick="'+v+'">مشاهده</button><button class="g sm" onclick="'+e+'">ویرایش</button></div></div>'}
+function chips(a,c){return a.map(function(n){return '<span class="chip '+c+'">'+esc(n)+'</span>'}).join(' ')}
+function balChip(v){return v>0?'<span class="chip d">'+fmt(v)+'</span>':v<0?'<span class="chip c">'+fmt(-v)+'</span>':'<span class="mut">۰</span>'}
+function dc(d){var p=[],q=[];d.lines.forEach(function(l){(l.t=='pay'?p:q).push(l.c)});return[p,q]}
+function dsum(d){return d.lines.reduce(function(s,l){return s+(l.t=='pay'?l.a:0)},0)}
+function yk(d){var p=d.ym.split('-');return p[0]*100+ +p[1]}
+function alH(id,v){var p=String(v||'').split(' ');return '<div class="ln"><input id="'+id+'d" placeholder="تاریخ شمسی 1405/07/07" value="'+esc(p[0]&&p[0].indexOf('/')>0?p[0]:'')+'"><input type="time" id="'+id+'t" value="'+esc(p[1]||'')+'"></div>'}
+function alV(id){var d=parseD($(id+'d').value.trim());if(!d)return'';return d.y+'/'+pad(d.m)+'/'+pad(d.d)+' '+($(id+'t').value||'08:00')}
+function initDL(i){DL=i>=0?S.docs[i].lines.map(function(l){return{c:l.c,t:l.t,a:l.a}}):[{c:'',t:'pay',a:0},{c:'',t:'rec',a:0}]}
+function rd(){DL.forEach(function(l,i){var c=$('c'+i);if(c){l.c=c.value;l.t=$('t'+i).value;l.a=num($('a'+i).value)}})}
+function dls(){return DL.map(function(l,i){return '<div class="card" style="padding:8px"><div class="ln"><div style="flex:2;position:relative"><input id="c'+i+'" autocomplete="off" placeholder="نام مشتری / حساب" value="'+esc(l.c)+'" oninput="sug('+i+')"><div id="sg'+i+'" class="sg"></div></div><select id="t'+i+'" onchange="tch('+i+')" style="flex:1.3"><option value="pay"'+(l.t=='pay'?' selected':'')+'>پرداخت به او</option><option value="rec"'+(l.t=='rec'?' selected':'')+'>دریافت از او</option></select></div><div class="ln"><input id="a'+i+'" inputmode="numeric" placeholder="مبلغ" value="'+(l.a?fmt(l.a):'')+'" oninput="this.value=fmt(num(this.value));ach('+i+')">'+(DL.length>2?'<button class="g r sm" style="flex:0 0 auto" onclick="rmL('+i+')">حذف ردیف</button>':'')+'</div></div>'}).join('')}
+function diff(){var e=$('df');if(!e)return;var p=0,q=0;DL.forEach(function(l){if(l.t=='pay')p+=l.a;else q+=l.a});e.innerHTML='<span class="nr">پرداخت: '+fmt(p)+'</span> · <span class="ng">دریافت: '+fmt(q)+'</span> · '+(p==q&&p?'<span class="ng">✓ برابر</span>':'<span class="nr">اختلاف: '+fmt(Math.abs(p-q))+'</span>')}
+function tch(i){rd();if(DL.length==2)DL[1-i].t=DL[i].t=='pay'?'rec':'pay';$('dl').innerHTML=dls();diff()}
+function ach(i){rd();if(DL.length==2){DL[1-i].a=DL[i].a;$('a'+(1-i)).value=DL[i].a?fmt(DL[i].a):''}diff()}
+function addL(){rd();DL.push({c:'',t:'pay',a:0});$('dl').innerHTML=dls();diff()}
+function rmL(i){rd();DL.splice(i,1);$('dl').innerHTML=dls();diff()}
+function sug(i){var v=nz($('c'+i).value),b=$('sg'+i),h='';if(v)S.cust.forEach(function(c,k){if(nz(c.name).indexOf(v)==0&&h.split('si').length<7)h+='<div class="si" onclick="pk('+i+','+k+')">'+esc(c.name)+' <span class="mut">'+esc(c.type||'')+'</span></div>'});b.innerHTML=h}
+function pk(i,k){$('c'+i).value=S.cust[k].name;$('sg'+i).innerHTML=''}
+function vDoc(){var D=ed>=0?S.docs[ed]:null,d0=D?D.date:today(),no=D?D.no:nextNo(d0);
+ return '<div class="card"><div class="row"><div><label>شماره سند</label><input id="dn" readonly value="'+no+'"></div><div><label>تاریخ سند</label><input id="dd" value="'+d0+'"'+(D?' readonly':' onchange="$(\'dn\').value=nextNo(this.value)"')+'></div></div><div id="dl">'+dls()+'</div><div id="df" class="mut"></div><button class="g" onclick="addL()">+ طرف حساب دیگر</button><label>شرح</label><textarea id="ds">'+esc(D?D.desc:'')+'</textarea><label>آلارم</label>'+alH('al',D&&D.alarm)+'<button onclick="issue()">'+(D?'ذخیره ویرایش':'ثبت')+'</button><div id="msg" class="mut"></div></div>'}
+function issue(){rd();var m=$('msg'),ls=DL.map(function(l){return{c:l.c.trim(),t:l.t,a:l.a}}),p=0,q=0,nm={};
+ for(var i=0;i<ls.length;i++){var l=ls[i];if(!l.c||!l.a){m.textContent='نام و مبلغ همه‌ی ردیف‌ها را وارد کنید.';return}if(nm[l.c]){m.textContent='نام هر حساب فقط یک بار در سند بیاید.';return}nm[l.c]=1;if(l.t=='pay')p+=l.a;else q+=l.a}
+ if(!p||!q||p!=q){m.textContent='جمع پرداخت‌ها باید با جمع دریافت‌ها برابر باشد.';return}
+ var pd=parseD($('dd').value.trim());if(!pd){m.textContent='تاریخ را مثل 1405/07/07 وارد کنید.';return}
+ var ds=pd.y+'/'+pad(pd.m)+'/'+pad(pd.d),al=alV('al');ls.forEach(function(l){addCust(l.c)});
+ if(ed>=0){var D=S.docs[ed];D.lines=ls;D.desc=$('ds').value;D.alarm=al;D.fired=0}
+ else{var no=nextNo(ds);S.docs.push({no:no,seq:+no.slice(2),ym:pd.y+'-'+pd.m,date:ds,lines:ls,desc:$('ds').value,alarm:al})}
+ save();ed=-1;nav('docs')}
+function vDocs(){var q=nz(repQ),L=[],cur='',h='<div class="card np"><input placeholder="جستجو: شماره، تاریخ، نام، شرح" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"></div>',rows=[['شماره','تاریخ','بدهکار','بستانکار','مبلغ','شرح']];
+ S.docs.forEach(function(d,i){if(q&&nz(d.no+d.date+d.desc+d.lines.map(function(l){return l.c}).join(' ')).indexOf(q)<0)return;L.push({d:d,i:i})});
+ L.sort(function(a,b){return yk(b.d)-yk(a.d)||b.d.seq-a.d.seq});
+ L.forEach(function(x){var d=x.d;if(d.ym!=cur){cur=d.ym;var p=cur.split('-'),tt=0,n=0;L.forEach(function(y){if(y.d.ym==cur){tt+=dsum(y.d);n++}});h+='<div class="mut" style="margin:8px 2px"><b>'+MF[p[1]-1]+' '+p[0]+'</b> · '+n+' سند · <span class="nb">'+fmt(tt)+'</span></div>'}
+  var c=dc(d);rows.push([d.no,d.date,c[0].join('، '),c[1].join('، '),dsum(d),d.desc]);
+  h+=rw(d.no+' <span class="mut">'+d.date+(d.alarm?' ⏰':'')+'</span>',chips(c[0],'d')+' '+chips(c[1],'c'),'<span class="nb">'+fmt(dsum(d))+'</span>','op(\'dview\','+x.i+',0)','editDoc('+x.i+')')});
+ return h+(L.length?xb('docs','لیست اسناد',rows):'<div class="mut">سندی نیست.</div>')}
+function vDview(){var i=V.dview,d=S.docs[i];if(!d)return nf();var rows=[['شماره',d.no],['تاریخ',d.date]].concat(d.lines.map(function(l){return[l.c,(l.t=='pay'?'پرداخت به او ':'دریافت از او ')+fmt(l.a)]})).concat([['شرح',d.desc]]);
+ return '<div class="card"><b>'+d.no+'</b> · '+d.date+(d.alarm?' <span class="na">⏰ '+d.alarm+'</span>':'')+d.lines.map(function(l){return '<div class="row" style="margin-top:6px;align-items:center"><span class="chip '+(l.t=='pay'?'d':'c')+'">'+esc(l.c)+'</span><span class="mut">'+(l.t=='pay'?'بدهکار':'بستانکار')+'</span><b class="nb">'+fmt(l.a)+'</b></div>'}).join('')+'<div class="mut" style="margin:8px 0">'+esc(d.desc)+'</div><div class="np"><button onclick="editDoc('+i+')">ویرایش</button><button class="r" onclick="delDoc('+i+',1)">حذف</button></div>'+xb('dv','سند '+d.no,rows)+'</div>'}
+function editDoc(i){ed=i;initDL(i);tab='doc';history.pushState({t:'doc',n:(history.state.n||0)+1},'','#doc');render()}
+function delDoc(i,b){if(confirm('این سند حذف شود؟')){S.docs.splice(i,1);save();if(b)back();else render()}}
 
-/* ---------- customers & report ---------- */
+/* ---------- customers ---------- */
 function img(i,k,inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);S.cust[i][k]=c.toDataURL('image/jpeg',.7);save();render()};im.src=r.result};r.readAsDataURL(f)}
-function vCust(){
- var q=repQ,h='<div class="card np"><label>مشتری جدید</label><div class="row"><input id="nc" placeholder="نام و نام خانوادگی"><select id="ntp">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select><button onclick="addC()">افزودن</button></div><input placeholder="جستجو: نام، شغل، آدرس" value="'+esc(q)+'" onchange="repQ=this.value;render()"></div>',rows=[['نام','شغل','آدرس','یادداشت']];
- S.cust.forEach(function(c,i){if(q&&(c.name+c.job+c.addr+c.note+(c.type||'')).indexOf(q)<0)return;rows.push([c.name,c.job,c.addr,c.note]);
-  var f=function(k,p){return '<input placeholder="'+p+'" value="'+esc(c[k])+'" onchange="S.cust['+i+'].'+k+'=this.value;save()">'};
-  h+='<div class="card"><div class="row"><div>'+(c.photo?'<img class="av" src="'+c.photo+'">':'')+(c.logo?' <img class="av" src="'+c.logo+'">':'')+'</div><b>'+esc(c.name)+'</b></div>'+'<select onchange="S.cust['+i+'].type=this.value;save()">'+TYPES.map(function(t){return '<option'+(t==(c.type||'مشتری')?' selected':'')+'>'+t+'</option>'}).join('')+'</select>'+f('job','شغل')+f('addr','آدرس')+f('note','یادداشت')
-  +'<div class="np"><label class="mut">عکس پرسنلی <input type="file" accept="image/*" onchange="img('+i+',\'photo\',this)"></label><label class="mut">لوگو <input type="file" accept="image/*" onchange="img('+i+',\'logo\',this)"></label><button class="g" onclick="repC=\''+i+'\';nav(\'rep\')">گزارش</button><button class="g r" onclick="delC('+i+')">حذف</button></div></div>'});
- return h+xb('cust','لیست مشتریان',rows);
-}
+function tsel(f,v){return '<select onchange="'+f+'">'+TYPES.map(function(t){return '<option'+(t==v?' selected':'')+'>'+t+'</option>'}).join('')+'</select>'}
+function vCust(){var b=bal(),q=nz(repQ),h='<div class="card np"><details><summary>+ افزودن مشتری</summary><div class="row"><input id="nc" placeholder="نام و نام خانوادگی"><select id="ntp">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div><button onclick="addC()">افزودن</button></details><input placeholder="جستجو: نام، شغل، آدرس" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><select onchange="tf=this.value;render()"><option value="">همه‌ی انواع</option>'+TYPES.map(function(t){return '<option'+(t==tf?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
+ S.cust.forEach(function(c,i){if(q&&nz(c.name+c.job+c.addr+c.note+(c.type||'')).indexOf(q)<0)return;if(tf&&(c.type||'مشتری')!=tf)return;h+=rw(esc(c.name),esc((c.type||'مشتری')+(c.job?' · '+c.job:'')),balChip(b[c.name]||0),'op(\'cview\','+i+',0)','op(\'cview\','+i+',1)')});
+ return h}
 function addC(){addCust($('nc').value,$('ntp').value);save();render()}
-function delC(i){if(S.docs.some(function(d){return d.lines.some(function(l){return l.c==S.cust[i].name})})){alert('این مشتری سند دارد و قابل حذف نیست.');return}if(confirm('حذف شود؟')){S.cust.splice(i,1);save();render()}}
-function vRep(){
- var opts='<option value="">انتخاب مشتری…</option>'+S.cust.map(function(c,i){return '<option value="'+i+'"'+(String(i)==repC?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
- var h='<div class="card np"><select onchange="repC=this.value;render()">'+opts+'</select><input placeholder="جستجو: شماره یا شرح" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><div class="ln"><input placeholder="از تاریخ 1405/01/01" value="'+esc(repF)+'" onchange="repF=this.value;render()"><input placeholder="تا تاریخ" value="'+esc(repT)+'" onchange="repT=this.value;render()"></div></div>';
- if(repC===''||!S.cust[repC])return h;
- var nm=S.cust[repC].name,run=0,rows=[['سند','تاریخ','شرح','بدهکار','طلبکار','مانده']],tr='';
- S.docs.forEach(function(d,i){d.lines.forEach(function(l){if(l.c!=nm)return;var s=l.t=='pay'?l.a:-l.a;run+=s;
-  if(repQ&&(d.no+d.date+d.desc).indexOf(repQ)<0)return;if(repF&&d.date<repF)return;if(repT&&d.date>repT)return;
-  rows.push([d.no,d.date,d.desc,s>0?fmt(l.a):'',s<0?fmt(l.a):'',fmt(Math.abs(run))]);
-  tr+='<tr><td>'+d.no+'</td><td>'+d.date+'</td><td>'+esc(d.desc)+'</td><td>'+(s>0?'<span class="chip d">'+fmt(l.a)+'</span>':'')+'</td><td>'+(s<0?'<span class="chip c">'+fmt(l.a)+'</span>':'')+'</td><td>'+fmt(Math.abs(run))+'</td><td class="np"><button class="g" onclick="editDoc('+i+')">ویرایش</button><button class="g r" onclick="delDoc('+i+')">حذف</button></td></tr>'})});
- return h+'<div class="card"><b>'+esc(nm)+'</b> – مانده: '+fmt(Math.abs(run))+' '+S.cur+(run>0?' (بدهکار)':run<0?' (طلبکار)':'')+'<div class="wrap"><table><tr><th>سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>طلبکار</th><th>مانده</th><th class="np"></th></tr>'+tr+'</table></div>'+xb('rep','گزارش '+nm,rows)+'</div>';
-}
+function rn(i,inp){var n=inp.value.trim(),o=S.cust[i].name;if(!n||S.cust.some(function(x,j){return j!=i&&x.name==n})){alert('نام نامعتبر یا تکراری است');inp.value=o;return}S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.c==o)l.c=n})});S.cust[i].name=n;save()}
+function delC(i){if(S.docs.some(function(d){return d.lines.some(function(l){return l.c==S.cust[i].name})})){alert('این مشتری سند دارد و قابل حذف نیست.');return}if(confirm('حذف شود؟')){S.cust.splice(i,1);save();back()}}
+function vCview(){var i=V.cview,c=S.cust[i];if(!c)return nf();var e=V.e,v=bal()[c.name]||0;
+ var f=function(k,p){return e?'<input placeholder="'+p+'" value="'+esc(c[k])+'" onchange="S.cust['+i+'].'+k+'=this.value;save()">':(c[k]?'<div><span class="mut">'+p+': </span>'+esc(c[k])+'</div>':'')};
+ var h='<div class="card"><div class="row" style="align-items:center"><div>'+(c.photo?'<img class="av" src="'+c.photo+'"> ':'')+(c.logo?'<img class="av" src="'+c.logo+'">':'')+'</div><div style="flex:2">'+(e?'<input value="'+esc(c.name)+'" onchange="rn('+i+',this)">':'<b>'+esc(c.name)+'</b>')+'<div>'+balChip(v)+'</div></div></div>'
+ +(e?tsel('S.cust['+i+'].type=this.value;save()',c.type||'مشتری'):'<div class="mut">'+esc(c.type||'مشتری')+'</div>')+f('job','شغل')+f('addr','آدرس')+f('note','یادداشت');
+ if(e)h+='<label class="mut">عکس پرسنلی <input type="file" accept="image/*" onchange="img('+i+',\'photo\',this)"></label><label class="mut">لوگو <input type="file" accept="image/*" onchange="img('+i+',\'logo\',this)"></label><button onclick="V.e=0;render()">ذخیره</button>';
+ else h+='<div class="np"><button onclick="V.e=1;render()">ویرایش</button><button class="g" onclick="V.rview='+i+';V.e=0;nav(\'rview\')">گزارش</button><button class="g r" onclick="delC('+i+')">حذف</button></div>'+xb('cv','مشتری '+c.name,[['نام',c.name],['نوع',c.type||''],['شغل',c.job],['آدرس',c.addr],['یادداشت',c.note],['مانده',fmt(Math.abs(v))+(v>0?' بدهکار':v<0?' بستانکار':'')]]);
+ return h+'</div>'}
 
+/* ---------- reports ---------- */
+function vRep(){var b=bal(),q=nz(repQ),h='<div class="card np"><input placeholder="جستجو: نام یا نوع حساب" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"></div>',any=0;
+ S.cust.forEach(function(c,i){var n=0,last='';S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.c==c.name){n++;if(d.date>last)last=d.date}})});if(!n||(q&&nz(c.name+(c.type||'')).indexOf(q)<0))return;any=1;h+=rw(esc(c.name),n+' ردیف · آخرین: '+last,balChip(b[c.name]||0),'op(\'rview\','+i+',0)','op(\'rview\','+i+',1)')});
+ return h+(any?'':'<div class="mut">هنوز گزارشی نیست.</div>')}
+function vRview(){var i=V.rview,c=S.cust[i];if(!c)return nf();var e=V.e,run=0,F=nz(repQ),rows=[['سند','تاریخ','شرح','بدهکار','بستانکار','مانده']],tr='';
+ S.docs.forEach(function(d,k){d.lines.forEach(function(l){if(l.c!=c.name)return;var s=l.t=='pay'?l.a:-l.a;run+=s;if(F&&nz(d.no+d.date+d.desc).indexOf(F)<0)return;if(repF&&d.date<repF)return;if(repT&&d.date>repT)return;
+  rows.push([d.no,d.date,d.desc,s>0?fmt(l.a):'',s<0?fmt(l.a):'',fmt(Math.abs(run))]);
+  tr+='<tr><td>'+d.no+'</td><td>'+d.date+'</td><td>'+esc(d.desc)+'</td><td>'+(s>0?'<span class="chip d">'+fmt(l.a)+'</span>':'')+'</td><td>'+(s<0?'<span class="chip c">'+fmt(l.a)+'</span>':'')+'</td><td class="nb">'+fmt(Math.abs(run))+'</td>'+(e?'<td class="np"><button class="g sm" onclick="editDoc('+k+')">ویرایش</button><button class="g r sm" onclick="delDoc('+k+')">حذف</button></td>':'')+'</tr>'})});
+ return '<div class="card np"><input placeholder="جستجو: شماره یا شرح" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><div class="ln"><input placeholder="از تاریخ 1405/01/01" value="'+esc(repF)+'" onchange="repF=this.value;render()"><input placeholder="تا تاریخ" value="'+esc(repT)+'" onchange="repT=this.value;render()"></div></div>'
+ +'<div class="card"><b>'+esc(c.name)+'</b> '+balChip(run)+' <span class="mut">'+S.cur+'</span><div class="wrap"><table><tr><th>سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th>'+(e?'<th class="np"></th>':'')+'</tr>'+tr+'</table></div><div class="np">'+(e?'<button onclick="V.e=0;render()">پایان ویرایش</button>':'<button class="g" onclick="V.e=1;render()">ویرایش</button>')+'</div>'+(e?'':xb('rv','گزارش '+c.name,rows))+'</div>'}
 function vBal(){var b=bal(),D=0,C=0,sd=0,sc=0,rows=[['حساب','نوع','بدهکار','بستانکار']],tr='';
  S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.t=='pay')D+=l.a;else C+=l.a})});
  S.cust.forEach(function(c){var v=b[c.name]||0;if(!v||(tf&&c.type!=tf))return;if(v>0)sd+=v;else sc-=v;rows.push([c.name,c.type||'',v>0?fmt(v):'',v<0?fmt(-v):'']);tr+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.type||'')+'</td><td>'+(v>0?'<span class="chip d">'+fmt(v)+'</span>':'')+'</td><td>'+(v<0?'<span class="chip c">'+fmt(-v)+'</span>':'')+'</td></tr>'});
  rows.push(['جمع','',fmt(sd),fmt(sc)]);
- return '<div class="card np"><select onchange="tf=this.value;render()"><option value="">همه‌ی انواع</option>'+TYPES.map(function(t){return '<option'+(t==tf?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div><div class="'+(D==C?'card':'warn')+'">'+(D==C?'✓ تست صحت: جمع بدهکاری‌ها = جمع بستانکاری‌ها = '+fmt(D):'⚠️ ناهمخوانی: بدهکاری '+fmt(D)+' ≠ بستانکاری '+fmt(C))+'</div><div class="card"><div class="wrap"><table><tr><th>حساب</th><th>نوع</th><th>بدهکار</th><th>بستانکار</th></tr>'+tr+'<tr><th>جمع</th><th></th><th>'+fmt(sd)+'</th><th>'+fmt(sc)+'</th></tr></table></div>'+xb('bal','تراز حساب‌ها',rows)+'</div>'}
+ return '<div class="card np"><select onchange="tf=this.value;render()"><option value="">همه‌ی انواع</option>'+TYPES.map(function(t){return '<option'+(t==tf?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div><div class="'+(D==C?'card':'warn')+'">'+(D==C?'<span class="ng">✓ تست صحت:</span> جمع بدهکاری‌ها = جمع بستانکاری‌ها = '+fmt(D):'⚠️ ناهمخوانی: بدهکاری '+fmt(D)+' ≠ بستانکاری '+fmt(C))+'</div><div class="card"><div class="wrap"><table><tr><th>حساب</th><th>نوع</th><th>بدهکار</th><th>بستانکار</th></tr>'+tr+'<tr><th>جمع</th><th></th><th>'+fmt(sd)+'</th><th>'+fmt(sc)+'</th></tr></table></div>'+xb('bal','تراز حساب‌ها',rows)+'</div>'}
 
 /* ---------- notes ---------- */
-function vNotes(){
- var N=ed>=0?S.notes[ed]:{t:'',x:'',al:''},rows=[['عنوان','متن','آلارم']];
- var h='<div class="card np"><input id="nt" placeholder="عنوان" value="'+esc(N.t)+'"><textarea id="nx" placeholder="متن یادداشت">'+esc(N.x)+'</textarea><label>آلارم</label><input type="datetime-local" id="na" value="'+N.al+'"><button onclick="saveN()">'+(ed>=0?'ذخیره ویرایش':'ثبت یادداشت')+'</button></div>';
- S.notes.forEach(function(n,i){rows.push([n.t,n.x,n.al]);h+='<div class="card"><b>'+esc(n.t)+'</b>'+(n.al?' ⏰ '+n.al.replace('T',' '):'')+'<div>'+esc(n.x)+'</div><div class="np"><button class="g" onclick="ed='+i+';render()">ویرایش</button><button class="g r" onclick="S.notes.splice('+i+',1);save();render()">حذف</button></div></div>'});
- return h+xb('notes','یادداشت‌ها',rows);
-}
-function saveN(){var o={t:$('nt').value,x:$('nx').value,al:$('na').value};if(!o.t&&!o.x)return;if(ed>=0)S.notes[ed]=o;else S.notes.push(o);ed=-1;save();render()}
+function vNotes(){var h='<div class="card np"><button onclick="op(\'nview\',-1,1)">+ یادداشت جدید</button></div>';
+ S.notes.forEach(function(n,i){h+=rw(esc(n.t||'بدون عنوان'),esc((n.x||'').slice(0,40))+(n.al?' · <span class="na">⏰ '+n.al+'</span>':''),'','op(\'nview\','+i+',0)','op(\'nview\','+i+',1)')});
+ return h+(S.notes.length?'':'<div class="mut">یادداشتی نیست.</div>')}
+function vNview(){var i=V.nview,N=i>=0?S.notes[i]:{t:'',x:'',al:''};if(i>=0&&!N)return nf();
+ if(V.e)return '<div class="card"><input id="nt" placeholder="عنوان" value="'+esc(N.t)+'"><textarea id="nx" placeholder="متن">'+esc(N.x)+'</textarea><label>آلارم</label>'+alH('na',N.al)+'<button onclick="saveN()">ذخیره</button></div>';
+ return '<div class="card"><b>'+esc(N.t)+'</b>'+(N.al?'<div class="na">⏰ '+N.al+'</div>':'')+'<div style="margin:8px 0">'+esc(N.x)+'</div><div class="np"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'حذف شود؟\')){S.notes.splice('+i+',1);save();back()}">حذف</button></div>'+xb('nv','یادداشت: '+N.t,[['عنوان',N.t],['متن',N.x],['آلارم',N.al||'']])+'</div>'}
+function saveN(){var o={t:$('nt').value,x:$('nx').value,al:alV('na')};if(!o.t&&!o.x)return;var i=V.nview;if(i>=0)S.notes[i]=o;else S.notes.push(o);save();back()}
 
 /* ---------- installments ---------- */
-function vInst(){
- var I=ed>=0?S.inst[ed]:{a:0,due:today(),d:''},t=today(),rows=[['مبلغ','سررسید','شرح']];
- var h='<div class="card np"><input id="ia" inputmode="numeric" placeholder="مبلغ" value="'+(I.a?fmt(I.a):'')+'" oninput="this.value=fmt(num(this.value))"><input id="id" placeholder="تاریخ سررسید 1405/07/30" value="'+I.due+'"><input id="ix" placeholder="شرح" value="'+esc(I.d)+'"><button onclick="saveI()">+ ثبت</button></div>';
- S.inst.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return a.x.due<b.x.due?-1:1}).forEach(function(o){var x=o.x;rows.push([x.a,x.due,x.d]);
-  h+='<div class="card" style="'+(x.due<=t?'border-color:#b3261e':'')+'"><div class="big">'+fmt(x.a)+' <span class="mut">'+S.cur+'</span></div>سررسید: '+x.due+(x.due<=t?' ⚠️':'')+'<div class="mut">'+esc(x.d)+'</div><div class="np"><button class="g" onclick="ed='+o.i+';render()">ویرایش</button><button class="g r" onclick="S.inst.splice('+o.i+',1);save();render()">حذف</button></div></div>'});
- return h+xb('inst','یادآوری اقساط',rows);
-}
-function saveI(){var o={a:num($('ia').value),due:$('id').value.trim(),d:$('ix').value};if(!o.a||!parseD(o.due)){alert('مبلغ و تاریخ معتبر وارد کنید.');return}if(ed>=0)S.inst[ed]=o;else S.inst.push(o);ed=-1;save();render()}
+function vInst(){var t=today(),h='<div class="card np"><button onclick="op(\'iview\',-1,1)">+ قسط جدید</button></div>',r='',tot=0;
+ S.inst.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return a.x.due<b.x.due?-1:1}).forEach(function(o){var x=o.x,late=x.due<=t;tot+=x.a;r+=rw('<span class="'+(late?'nr':'na')+'">'+fmt(x.a)+'</span> <span class="mut">'+S.cur+'</span>','سررسید: '+x.due+(x.al?' · <span class="na">⏰</span>':'')+(x.d?' · '+esc(x.d):''),late?'⚠️':'','op(\'iview\','+o.i+',0)','op(\'iview\','+o.i+',1)')});
+ return h+(S.inst.length?'<div class="card">جمع اقساط: <span class="na">'+fmt(tot)+'</span> '+S.cur+' · '+S.inst.length+' قسط</div>':'<div class="mut">قسطی ثبت نشده.</div>')+r}
+function vIview(){var i=V.iview,x=i>=0?S.inst[i]:{a:0,due:today(),d:'',al:''};if(i>=0&&!x)return nf();
+ if(V.e)return '<div class="card"><input id="ia" inputmode="numeric" placeholder="مبلغ" value="'+(x.a?fmt(x.a):'')+'" oninput="this.value=fmt(num(this.value))"><input id="id" placeholder="تاریخ سررسید شمسی 1405/07/30" value="'+x.due+'"><input id="ix" placeholder="شرح" value="'+esc(x.d)+'"><label>آلارم</label>'+alH('ila',x.al)+'<button onclick="saveI()">ذخیره</button></div>';
+ var late=x.due<=today();return '<div class="card"><div class="big '+(late?'nr':'na')+'">'+fmt(x.a)+' <span class="mut">'+S.cur+'</span></div><div>سررسید: '+x.due+(late?' ⚠️':'')+'</div>'+(x.al?'<div class="na">⏰ '+x.al+'</div>':'')+'<div class="mut">'+esc(x.d)+'</div><div class="np"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'حذف شود؟\')){S.inst.splice('+i+',1);save();back()}">حذف</button></div>'+xb('iv','قسط '+x.due,[['مبلغ',fmt(x.a)],['سررسید',x.due],['شرح',x.d],['آلارم',x.al||'']])+'</div>'}
+function saveI(){var d=parseD($('id').value.trim()),o={a:num($('ia').value),d:$('ix').value,al:alV('ila')};if(!o.a||!d){alert('مبلغ و تاریخ معتبر وارد کنید.');return}o.due=d.y+'/'+pad(d.m)+'/'+pad(d.d);var i=V.iview;if(i>=0)S.inst[i]=o;else S.inst.push(o);save();back()}
 
 /* ---------- tools ---------- */
 function vTools(){
@@ -206,30 +225,40 @@ function calcV(){var d=toDate($('v0').value,+$('v1').value,+$('v2').value,+$('v3
  var s=cal('persian',d),g=cal('gregory',d),q=cal('islamic-umalqura',d);$('o4').innerHTML='شمسی: <b>'+s.y+'/'+pad(s.m)+'/'+pad(s.d)+'</b> ('+MF[s.m-1]+')<br>میلادی: <b>'+g.y+'/'+pad(g.m)+'/'+pad(g.d)+'</b><br>قمری: <b>'+q.y+'/'+pad(q.m)+'/'+pad(q.d)+'</b>'}
 
 /* ---------- management ---------- */
-function pf(k,p,t){return '<input '+(t?'type="'+t+'" ':'')+'placeholder="'+p+'" value="'+esc(S.prof[k])+'" onchange="S.prof.'+k+'=this.value;save()">'}
-function vMgmt(){
- var th=[['light','روشن'],['dark','تاریک'],['choc','کرم شکلاتی'],['navy','سرمه‌ای / زغالی']],so=S.prof.soc;
- var h='<details class="card" open><summary>پروفایل مدیر</summary>'+pf('name','نام')+pf('family','نام خانوادگی')+pf('phone','شماره تلفن','tel')+pf('job','شغل')+pf('addr','آدرس')+pf('email','ایمیل','email')+pf('note','یادداشت')
- +'<select onchange="if(this.value){S.prof.soc[this.value]=S.prof.soc[this.value]||\'\';save();render()}"><option value="">افزودن آیدی پیام‌رسان…</option>'+SOC.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'
- +Object.keys(so).map(function(k){return '<label>'+k+'</label><input dir="ltr" value="'+esc(so[k])+'" onchange="S.prof.soc[\''+k+'\']=this.value;save()">'}).join('')+'</details>'
+var F7=[['name','نام'],['family','نام خانوادگی'],['phone','شماره تلفن'],['job','شغل'],['addr','آدرس'],['email','ایمیل'],['note','یادداشت']];
+function pcol(){F7.forEach(function(f){var e=$('pf_'+f[0]);if(e)S.prof[f[0]]=e.value});Object.keys(S.prof.soc).forEach(function(k,j){var e=$('sc_'+j);if(e)S.prof.soc[k]=e.value});save()}
+function addSoc(v){if(!v)return;pcol();S.prof.soc[v]=S.prof.soc[v]||'';save();render()}
+function saveP(){pcol();V.e=0;render()}
+function vProf(){var P=S.prof,has=P.name||P.family,e=V.e||!has,so=P.soc;
+ if(e)return '<div class="card">'+F7.map(function(f){return '<input id="pf_'+f[0]+'" placeholder="'+f[1]+'" value="'+esc(P[f[0]])+'">'}).join('')+'<select onchange="addSoc(this.value)"><option value="">افزودن آیدی پیام‌رسان…</option>'+SOC.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+Object.keys(so).map(function(k,j){return '<label>'+k+'</label><input dir="ltr" id="sc_'+j+'" value="'+esc(so[k])+'">'}).join('')+'<button onclick="saveP()">ذخیره</button></div>';
+ var rows=F7.map(function(f){return[f[1],P[f[0]]||'']}).concat(Object.keys(so).map(function(k){return[k,so[k]]}));
+ return '<div class="card"><div class="big">👤 '+esc((P.name||'')+' '+(P.family||''))+'</div>'+rows.slice(2).filter(function(r){return r[1]}).map(function(r){return '<div><span class="mut">'+r[0]+': </span>'+esc(r[1])+'</div>'}).join('')+'<div class="np" style="margin-top:8px"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'پروفایل حذف شود؟\')){S.prof={soc:{}};save();render()}">حذف</button></div>'+xb('pr','پروفایل مدیر',rows)+'</div>'}
+function vMgmt(){var P=S.prof,has=P.name||P.family,th=[['light','روشن'],['dark','تاریک'],['choc','کرم شکلاتی'],['navy','سرمه‌ای / زغالی']];
+ var h='<div class="rw"><div class="rt"><b>👤 '+(has?esc((P.name||'')+' '+(P.family||'')):'پروفایل مدیر')+'</b><div class="mut">'+(has?esc([P.job,P.phone].filter(Boolean).join(' · ')):'هنوز تکمیل نشده')+'</div></div><div class="rb"><button class="g sm" onclick="op(\'prof\',0,0)">مشاهده</button><button class="g sm" onclick="op(\'prof\',0,1)">ویرایش</button></div></div>'
  +'<details class="card"><summary>پوسته و واحد پول</summary><label>پوسته</label><select onchange="S.theme=this.value;save();render()">'+th.map(function(t){return '<option value="'+t[0]+'"'+(S.theme==t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><label>واحد پول</label><select onchange="S.cur=this.value;save();render()">'+CUR.map(function(c){return '<option'+(c==S.cur?' selected':'')+'>'+c+'</option>'}).join('')+'</select><label>سقف هشدار بدهی</label><input inputmode="numeric" value="'+fmt(S.alert)+'" oninput="this.value=fmt(num(this.value))" onchange="S.alert=num(this.value);save()"></details>';
  var L=S.lic,D=['یک‌ماهه (رایگان)','۶ ماهه','۹ ماهه','یک‌ساله','دو ساله','دائمی'];
  h+='<details class="card"><summary>لایسنس 🔒</summary>';
- if(!unl)h+='<button onclick="unlock()">ورود با رمز مدیر</button>';
+ if(!unl)h+='<button onclick="unlock()">ورود با رمز مدیر</button><button class="g" onclick="recover(\'adm\')">فراموشی رمز</button>';
  else h+='<label>شماره اختصاصی مشتری</label><input dir="ltr" value="'+esc(L.id)+'" onchange="S.lic.id=this.value;save()"><label>نام مشتری</label><input value="'+esc(L.name)+'" onchange="S.lic.name=this.value;save()"><label>مدت لایسنس</label><select onchange="S.lic.dur=this.value;S.lic.start=Date.now();save()">'+D.map(function(d){return '<option'+(d==L.dur?' selected':'')+'>'+d+'</option>'}).join('')+'</select><button class="g" onclick="unl=false;render()">قفل</button> <button class="g" onclick="setPin()">تغییر رمز</button>';
- return h+'</details>'+secH();
-}
+ return h+'</details>'+secH()}
 function licW(){var m=LM[S.lic.dur];if(!m)return'';var left=Math.ceil(((S.lic.start||S.first)+m*30.4*864e5-Date.now())/864e5);return left<=0?'<div class="warn">لایسنس منقضی شده است. برای تمدید با مدیر تماس بگیرید.</div>':left<=7?'<div class="warn">'+left+' روز تا پایان لایسنس</div>':''}
 function hh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return String(h)}
 function lk(){var o='';try{o=sessionStorage.getItem('ok')}catch(e){}return S.appPin&&!window.okL&&!o}
 function tryL(){if(hh($('lp').value)===S.appPin){window.okL=1;try{sessionStorage.setItem('ok','1')}catch(e){}render()}else alert('رمز اشتباه است')}
-function setAppPin(){var p=prompt('رمز ورود جدید (حداقل ۴ کاراکتر؛ در صورت فراموشی قابل بازیابی نیست):');if(p&&p.length>=4){S.appPin=hh(p);save();alert('رمز ورود تنظیم شد');render()}}
+function pinOk(p){return S.pin===p||S.pin===hh(p)}
+function setRq(){var q=prompt('یک سؤال بازیابی رمز بنویسید (مثلاً: نام اولین مدرسه‌ام؟)');if(!q)return;var a=prompt('پاسخ سؤال:');if(!a)return;S.rq=q;S.ra=hh(nz(a));save();alert('سؤال بازیابی ذخیره شد');render()}
+function recover(k){
+ if(!S.rq){if(confirm('سؤال بازیابی تعریف نشده است. تنها راه، پاک‌سازی کامل اطلاعات برنامه است (اگر نسخه پشتیبان دارید بعداً بازیابی کنید). ادامه می‌دهید؟')&&prompt('برای تأیید بنویسید: حذف')==='حذف'){try{localStorage.removeItem('sanad2');localStorage.removeItem('sanad1');sessionStorage.clear()}catch(e){}location.reload()}return}
+ var a=prompt(S.rq);if(a===null)return;if(hh(nz(a))!==S.ra){alert('پاسخ اشتباه است');return}
+ var n=prompt('رمز جدید (حداقل ۴ کاراکتر):');if(!n||n.length<4)return;
+ if(k=='app'){S.appPin=hh(n);window.okL=1;try{sessionStorage.setItem('ok','1')}catch(e){}}else{S.pin=hh(n);unl=true}save();render()}
+function setAppPin(){var p=prompt('رمز ورود جدید (حداقل ۴ کاراکتر):');if(p&&p.length>=4){S.appPin=hh(p);save();if(!S.rq)setRq();else render()}}
 function bk(){dl('backup-'+today().replace(/\//g,'-')+'.json','application/json',JSON.stringify(S))}
 function rs(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result.replace(/^\ufeff/,''));if(confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟')){S=Object.assign(S,o);save();render()}}catch(e){alert('فایل نامعتبر')}};r.readAsText(f)}
 function secH(){var D=0,C=0;S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.t=='pay')D+=l.a;else C+=l.a})});
- return '<details class="card"><summary>امنیت و پشتیبان‌گیری</summary><button onclick="setAppPin()">'+(S.appPin?'تغییر رمز ورود':'تنظیم رمز ورود')+'</button>'+(S.appPin?'<button class="g" onclick="S.appPin=\'\';save();render()">حذف رمز ورود</button>':'')+'<br><button class="g" onclick="bk()">دانلود نسخه پشتیبان</button><label class="mut">بازیابی پشتیبان <input type="file" accept=".json" onchange="rs(this)"></label><div class="mut">'+(D==C?'✓ تست صحت اسناد سالم است':'⚠️ ناهمخوانی در اسناد')+'</div></details>'}
-function unlock(){if(!S.pin){setPin();return}var p=prompt('رمز مدیر:');if(p===S.pin){unl=true;render()}else if(p!==null)alert('رمز اشتباه است')}
-function setPin(){var p=prompt('رمز جدید مدیر (حداقل ۴ کاراکتر):');if(p&&p.length>=4){S.pin=p;unl=true;save();render()}}
+ return '<details class="card"><summary>امنیت و پشتیبان‌گیری</summary><button onclick="setAppPin()">'+(S.appPin?'تغییر رمز ورود':'تنظیم رمز ورود')+'</button>'+(S.appPin?'<button class="g" onclick="S.appPin=\'\';save();render()">حذف رمز ورود</button>':'')+'<button class="g" onclick="setRq()">'+(S.rq?'تغییر سؤال بازیابی':'تعریف سؤال بازیابی رمز')+'</button><div class="mut">'+(S.rq?'سؤال: '+esc(S.rq):'⚠️ برای بازیابی رمزها سؤال بازیابی تعریف کنید.')+'</div><br><button class="g" onclick="bk()">دانلود نسخه پشتیبان</button><label class="mut">بازیابی پشتیبان <input type="file" accept=".json" onchange="rs(this)"></label><div class="mut">'+(D==C?'<span class="ng">✓</span> تست صحت اسناد سالم است':'⚠️ ناهمخوانی در اسناد')+'</div></details>'}
+function unlock(){if(!S.pin){setPin();return}var p=prompt('رمز مدیر:');if(p!==null){if(pinOk(p)){unl=true;render()}else alert('رمز اشتباه است')}}
+function setPin(){var p=prompt('رمز جدید مدیر (حداقل ۴ کاراکتر):');if(p&&p.length>=4){S.pin=hh(p);unl=true;save();if(!S.rq)setRq();else render()}}
 
 /* ---------- help ---------- */
 function vHelp(){
@@ -239,11 +268,11 @@ function vHelp(){
  ['ارسال و چاپ','در هر لیست دکمه‌های چاپ/PDF، متن، Word و Excel هست. برای PDF در پنجره چاپ «ذخیره به‌صورت PDF» را انتخاب کنید.'],
  ['آلارم','برای سند و یادداشت می‌توان آلارم گذاشت؛ تا وقتی برنامه باز است در زمان تعیین‌شده هشدار می‌دهد.'],
  ['قسط و ابزار','«یادآوری قسط» مبلغ و سررسید را نگه می‌دارد و اقساط سررسیدشده در خانه هشدار می‌دهند. ابزارها: سود، قسط، چک و مبدل تاریخ.'],
- ['تراز حساب‌ها','مانده‌ی همه‌ی حساب‌ها و تست صحت (برابری جمع بدهکاری و بستانکاری). می‌توان بر اساس نوع حساب (مشتری، بانک، صندوق، هزینه، درآمد) فیلتر کرد.'],['امنیت و پشتیبان‌گیری','داده‌ها روی همین مرورگر ذخیره می‌شوند. در «مدیریت» می‌توانید رمز ورود بگذارید و نسخه‌ی پشتیبان بگیرید یا بازیابی کنید. مرتب پشتیبان بگیرید.']];
- return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut">نسخه Ver4.0Azar</div>';
+ ['سند چندطرفه','با «+ طرف حساب دیگر» تعداد طرف‌ها را زیاد کنید. جمع پرداخت‌ها باید با جمع دریافت‌ها برابر باشد. با تایپ حرف اول نام، حساب‌های مشابه پیشنهاد می‌شوند.'],['فهرست‌ها','در هر فهرست فقط «مشاهده» و «ویرایش» هست؛ حذف، چاپ و ارسال داخل هر مورد است.'],['تراز حساب‌ها','مانده‌ی همه‌ی حساب‌ها و تست صحت (برابری جمع بدهکاری و بستانکاری). می‌توان بر اساس نوع حساب (مشتری، بانک، صندوق، هزینه، درآمد) فیلتر کرد.'],['امنیت و پشتیبان‌گیری','داده‌ها روی همین مرورگر ذخیره می‌شوند. در «مدیریت» می‌توانید رمز ورود بگذارید و نسخه‌ی پشتیبان بگیرید یا بازیابی کنید. مرتب پشتیبان بگیرید. برای بازیابی رمزها یک «سؤال بازیابی» تعریف کنید.']];
+ return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut">نسخه Ver5.0Azar</div>';
 }
 
-setInterval(function(){var n=Date.now();S.docs.concat(S.notes).forEach(function(d){if(d.alarm!==undefined&&d.alarm&&!d.fired&&new Date(d.alarm).getTime()<=n){d.fired=1;save();alert('⏰ آلارم: '+(d.no||d.t||'')+'\n'+(d.desc||d.x||''))}else if(d.al&&!d.fired&&new Date(d.al).getTime()<=n){d.fired=1;save();alert('⏰ '+d.t+'\n'+d.x)}})},15000);
+setInterval(function(){var n=new Date(),now=today()+' '+pad(n.getHours())+':'+pad(n.getMinutes());[S.docs,S.notes,S.inst].forEach(function(L){L.forEach(function(x){var a=x.alarm||x.al;if(a&&a.indexOf('/')>0&&!x.fired&&a<=now){x.fired=1;save();alert('⏰ '+(x.no||x.t||'قسط')+'\n'+(x.desc||x.x||x.d||''))}})})},15000);
 render();
 </script>
 </body>
