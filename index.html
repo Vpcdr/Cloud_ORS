@@ -91,7 +91,7 @@ var PG={home:'خانه',doc:'صدور سند',docs:'لیست اسناد',cust:'�
 var S={docs:[],cust:[],notes:[],inst:[],theme:'light',cur:'تومان',alert:500000,prof:{soc:{}},lic:{dur:'یک‌ماهه (رایگان)'},pin:''};
 try{var r=localStorage.getItem('sanad2')||localStorage.getItem('sanad1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.first=S.first||Date.now();
-var VER='Ver6.0Azar',KV=['dv','cv','nv','iv','pr'],FT='<div class="ft">طراحی توسط <b>وحید گل دی پور</b></div>';
+var VER='Ver6.1Azar',KV=['dv','cv','nv','iv','pr'],FT='<div class="ft">طراحی توسط <b>وحید گل دی پور</b></div>';
 var TI={doc:['📝','#3f6591'],docs:['🗂️','#5b6fd6'],cust:['👥','#1f9d8a'],rep:['📊','#c9772b'],bal:['⚖️','#8a5cc6'],notes:['🗒️','#c9a21b'],inst:['💳','#c24a4a'],tools:['🧮','#4a8f3c'],mgmt:['⚙️','#5a6b7d'],help:['❓','#2a9bb5'],contact:['💬','#d0508a'],about:['ℹ️','#6a6f86']};
 var tab='home',ed=-1,repC='',repQ='',repF='',repT='',tf='',unl=false,XD={};
 var TYPES=['مشتری','بانک','صندوق','هزینه','درآمد','سایر'],LM={'یک‌ماهه (رایگان)':1,'۶ ماهه':6,'۹ ماهه':9,'یک‌ساله':12,'دو ساله':24,'دائمی':0};
@@ -145,7 +145,7 @@ function ex(k,kind){var x=XD[k],tx=x.t+'\n'+x.r.map(function(r){return r.join(' 
 /* ---------- shell ---------- */
 function render(){
  document.documentElement.setAttribute('data-t',S.theme);
- if(lk()){$('app').innerHTML='<div class="card"><h2>ورود</h2><input type="password" id="lp" placeholder="رمز ورود"><button onclick="tryL()">ورود</button> <button class="g" onclick="recover(\'app\')">فراموشی رمز</button></div>';return}
+ if(lk()){$('app').innerHTML=lockH();return}
  var h=tab=='home'?'':'<header class="np"><button class="g ib" onclick="back()" title="بازگشت">‹</button><h2>'+PG[tab]+'</h2><button class="g ib" onclick="goHome()" title="صفحه اصلی">⌂</button></header>';
  $('app').innerHTML=h+({home:vHome,doc:vDoc,docs:vDocs,cust:vCust,rep:vRep,bal:vBal,about:vAbout,contact:vContact,dview:vDview,cview:vCview,iview:vIview,nview:vNview,rview:vRview,prof:vProf,notes:vNotes,inst:vInst,tools:vTools,mgmt:vMgmt,help:vHelp})[tab]()+FT;
  if(tab=='home')tick();if(tab=='doc')diff();
@@ -301,8 +301,16 @@ function rst(k){if(!unl){alert('ابتدا با رمز مدیر وارد شوی�
  else{setTimeout(function(){try{localStorage.removeItem('sanad2');localStorage.removeItem('sanad1');sessionStorage.clear()}catch(e){}location.reload()},800)}}
 function licW(){var m=LM[S.lic.dur];if(!m)return'';var left=Math.ceil(((S.lic.start||S.first)+m*30.4*864e5-Date.now())/864e5);return left<=0?'<div class="warn">لایسنس منقضی شده است. برای تمدید با مدیر تماس بگیرید.</div>':left<=7?'<div class="warn">'+left+' روز تا پایان لایسنس</div>':''}
 function hh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return String(h)}
-function lk(){var o='';try{o=sessionStorage.getItem('ok')}catch(e){}return S.appPin&&!window.okL&&!o}
-function tryL(){if(hh($('lp').value)===S.appPin){window.okL=1;try{sessionStorage.setItem('ok','1')}catch(e){}render()}else alert('رمز اشتباه است')}
+function lk(){var o='';try{o=sessionStorage.getItem('ok')}catch(e){}return !(window.okL||o)}
+var DP='2085918755',MK='582028844',tries=0,lockT=0;
+function lockH(){return '<div class="ban" style="margin-top:6vh"><div class="bt">📒 حسابداری سندی</div><div class="bs">طراحی توسط وحید گل دی پور</div><div>برای ورود، نام کاربری و رمز را وارد کنید</div></div><div class="card"><label>نام کاربری</label><input id="lu" dir="ltr" autocomplete="username" autocapitalize="off"><label>رمز عبور</label><input id="lp" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==\'Enter\')tryL()"><button onclick="tryL()">ورود</button> <button class="g" onclick="var e=$(\'fg\');e.style.display=e.style.display==\'block\'?\'none\':\'block\'">فراموشی رمز</button><div id="fg" style="display:none;margin-top:10px"><div class="mut">در صورت فراموشی رمز، با مدیریت نرم‌افزار تماس بگیرید و کد بازنشانی را از ایشان بگیرید؛ با آن رمز به حالت اولیه برمی‌گردد.</div><a class="lnk" href="tel:09371226509">📞 09371226509 · وحید گل دی پور</a><input id="mk" type="password" dir="ltr" placeholder="کد بازنشانی مدیریت"><button class="r" onclick="mkReset()">بازنشانی رمز به حالت اولیه</button></div></div>'+FT}
+function bad(){tries++;if(tries>=5){lockT=Date.now()+3e4;tries=0}}
+function tryL(){if(Date.now()<lockT){alert('چند بار اشتباه وارد شد. ۳۰ ثانیه صبر کنید.');return}
+ var u=$('lu').value.trim().toLowerCase();if(u=='admin'&&hh($('lp').value)===(S.lp||DP)){tries=0;window.okL=1;try{sessionStorage.setItem('ok','1')}catch(e){}render()}else{bad();alert('نام کاربری یا رمز اشتباه است')}}
+function mkReset(){if(Date.now()<lockT){alert('چند بار اشتباه وارد شد. ۳۰ ثانیه صبر کنید.');return}
+ if(hh($('mk').value.trim())===MK){tries=0;delete S.lp;save();$('mk').value='';alert('رمز ورود به حالت اولیه بازگشت. با نام کاربری و رمز اولیه وارد شوید.')}else{bad();alert('کد بازنشانی نادرست است')}}
+function chgPw(){var o=prompt('رمز فعلی:');if(o===null)return;if(hh(o)!==(S.lp||DP)){alert('رمز فعلی اشتباه است');return}var n=prompt('رمز جدید (حداقل ۴ کاراکتر):');if(n&&n.length>=4){S.lp=hh(n);save();alert('رمز ورود تغییر کرد')}}
+function lockNow(){window.okL=0;try{sessionStorage.removeItem('ok')}catch(e){}render()}
 function pinOk(p){return S.pin===p||S.pin===hh(p)}
 function setRq(){var q=prompt('یک سؤال بازیابی رمز بنویسید (مثلاً: نام اولین مدرسه‌ام؟)');if(!q)return;var a=prompt('پاسخ سؤال:');if(!a)return;S.rq=q;S.ra=hh(nz(a));save();alert('سؤال بازیابی ذخیره شد');render()}
 function recover(k){
@@ -314,7 +322,7 @@ function setAppPin(){var p=prompt('رمز ورود جدید (حداقل ۴ کا�
 function bk(){dl('backup-'+today().replace(/\//g,'-')+'.json','application/json',JSON.stringify(S))}
 function rs(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result.replace(/^\ufeff/,''));if(confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟')){S=Object.assign(S,o);save();render()}}catch(e){alert('فایل نامعتبر')}};r.readAsText(f)}
 function secH(){var D=0,C=0;S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.t=='pay')D+=l.a;else C+=l.a})});
- return '<details class="card"><summary>امنیت و پشتیبان‌گیری</summary><button onclick="setAppPin()">'+(S.appPin?'تغییر رمز ورود':'تنظیم رمز ورود')+'</button>'+(S.appPin?'<button class="g" onclick="S.appPin=\'\';save();render()">حذف رمز ورود</button>':'')+'<button class="g" onclick="setRq()">'+(S.rq?'تغییر سؤال بازیابی':'تعریف سؤال بازیابی رمز')+'</button><div class="mut">'+(S.rq?'سؤال: '+esc(S.rq):'⚠️ برای بازیابی رمزها سؤال بازیابی تعریف کنید.')+'</div><br><button class="g" onclick="bk()">دانلود نسخه پشتیبان</button><label class="mut">بازیابی پشتیبان <input type="file" accept=".json" onchange="rs(this)"></label><div class="mut">'+(D==C?'<span class="ng">✓</span> تست صحت اسناد سالم است':'⚠️ ناهمخوانی در اسناد')+'</div></details>'}
+ return '<details class="card"><summary>امنیت و پشتیبان‌گیری</summary><button onclick="chgPw()">تغییر رمز ورود</button><button class="g" onclick="lockNow()">🔒 قفل کردن برنامه</button><button class="g" onclick="setRq()">'+(S.rq?'تغییر سؤال بازیابی':'تعریف سؤال بازیابی رمز')+'</button><div class="mut">'+(S.rq?'سؤال: '+esc(S.rq):'⚠️ برای بازیابی رمزها سؤال بازیابی تعریف کنید.')+'</div><br><button class="g" onclick="bk()">دانلود نسخه پشتیبان</button><label class="mut">بازیابی پشتیبان <input type="file" accept=".json" onchange="rs(this)"></label><div class="mut">'+(D==C?'<span class="ng">✓</span> تست صحت اسناد سالم است':'⚠️ ناهمخوانی در اسناد')+'</div></details>'}
 function unlock(){if(!S.pin){setPin();return}var p=prompt('رمز مدیر:');if(p!==null){if(pinOk(p)){unl=true;render()}else alert('رمز اشتباه است')}}
 function setPin(){var p=prompt('رمز جدید مدیر (حداقل ۴ کاراکتر):');if(p&&p.length>=4){S.pin=hh(p);unl=true;save();if(!S.rq)setRq();else render()}}
 
@@ -336,7 +344,7 @@ function vHelp(){
  ['چاپ، PDF، عکس، Word، Excel','در هر مورد یا فهرست، دکمه‌های «چاپ / PDF» (در پنجره‌ی چاپ «ذخیره به‌صورت PDF» را بزنید)، «متن»، «Word»، «Excel» و «عکس» هست. PDF و عکس با سربرگ رنگی و نام طراح ساخته می‌شوند.'],
  ['ابزار','ماشین‌حساب سود، محاسبه‌ی قسط، محاسبه‌ی چک (ارزش فعلی با نرخ تنزیل) و مبدل تاریخ شمسی، میلادی و قمری.'],
  ['مدیریت و لایسنس','در «مدیریت»: پروفایل مدیر (نام او در صفحه‌ی اصلی دیده می‌شود)، ۴ پوسته، واحد پول، سقف هشدار بدهی (پیش‌فرض ۵۰۰,۰۰۰ تومان) و لایسنس که با رمز مدیر قفل است. یک‌ماهه رایگان؛ ۶ ماهه، ۹ ماهه، یک‌ساله، دو ساله و دائمی.'],
- ['رمز، بازیابی و پشتیبان','رمز ورود به برنامه و رمز مدیر را می‌توانید بگذارید. حتماً «سؤال بازیابی» تعریف کنید تا با «فراموشی رمز» بتوانید رمز جدید بسازید. از «دانلود نسخه پشتیبان» مرتب فایل بگیرید و در صورت نیاز بازیابی کنید.'],
+ ['رمز، بازیابی و پشتیبان','ورود به برنامه با نام کاربری و رمز است و از «مدیریت» می‌توانید رمز ورود را تغییر دهید یا برنامه را قفل کنید. اگر رمز ورود را فراموش کردید، با مدیریت نرم‌افزار تماس بگیرید و با کد بازنشانی ایشان رمز به حالت اولیه برمی‌گردد. برای رمز مدیر (لایسنس و ریست) حتماً «سؤال بازیابی» تعریف کنید تا با «فراموشی رمز» بتوانید رمز جدید بسازید. از «دانلود نسخه پشتیبان» مرتب فایل بگیرید و در صورت نیاز بازیابی کنید.'],
  ['ریست نرم و سخت','هر دو فقط با رمز مدیر و تأیید دوباره انجام می‌شوند و قبلشان پشتیبان خودکار دانلود می‌شود. ریست نرم: اسناد، یادداشت‌ها و اقساط پاک می‌شود. ریست سخت: همه‌چیز از جمله مشتریان، پروفایل، تنظیمات و رمزها پاک می‌شود.'],
  ['نصب روی گوشی','در مرورگر Chrome از منو گزینه‌ی «افزودن به صفحه‌ی اصلی» یا «Install app» را بزنید تا مثل یک برنامه باز شود و آفلاین هم کار کند.'],
  ['ذخیره‌ی اطلاعات','اطلاعات فقط روی همین دستگاه و همین مرورگر ذخیره می‌شود. با پاک کردن اطلاعات مرورگر از بین می‌رود، پس پشتیبان بگیرید.'],
