@@ -120,6 +120,7 @@ function op(pg,i,e){V[pg]=i;V.e=e;nav(pg)}
 function nf(){return '<div class="card">موردی پیدا نشد. <button onclick="goHome()">صفحه اصلی</button></div>'}
 function rw(t,s,r,v,e){return '<div class="rw"><div class="rt"><b>'+t+'</b><div class="mut">'+s+'</div></div><div class="rr">'+r+'</div><div class="rb"><button class="g sm" onclick="'+v+'">مشاهده</button><button class="g sm" onclick="'+e+'">ویرایش</button></div></div>'}
 function chips(a,c){return a.map(function(n){return '<span class="chip '+c+'">'+esc(n)+'</span>'}).join(' ')}
+function stLbl(v){return v>0?'<span class="ng">بدهکار / طلب من</span>':v<0?'<span class="nr">بستانکار / بدهی من</span>':''}
 function balChip(v){return v>0?'<span class="chip d">'+fmt(v)+'</span>':v<0?'<span class="chip c">'+fmt(-v)+'</span>':'<span class="mut">۰</span>'}
 function dc(d){var p=[],q=[];d.lines.forEach(function(l){(l.t=='pay'?p:q).push(l.c)});return[p,q]}
 function dsum(d){return d.lines.reduce(function(s,l){return s+(l.t=='pay'?l.a:0)},0)}
@@ -177,14 +178,14 @@ function vCview(){var i=V.cview,c=S.cust[i];if(!c)return nf();var e=V.e,v=bal()[
 
 /* ---------- reports ---------- */
 function vRep(){var b=bal(),q=nz(repQ),h='<div class="card np"><input placeholder="جستجو: نام یا نوع حساب" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"></div>',any=0;
- S.cust.forEach(function(c,i){var n=0,last='';S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.c==c.name){n++;if(d.date>last)last=d.date}})});if(!n||(q&&nz(c.name+(c.type||'')).indexOf(q)<0))return;any=1;h+=rw(esc(c.name),n+' ردیف · آخرین: '+last,balChip(b[c.name]||0),'op(\'rview\','+i+',0)','op(\'rview\','+i+',1)')});
+ S.cust.forEach(function(c,i){var n=0,last='';S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.c==c.name){n++;if(d.date>last)last=d.date}})});if(!n||(q&&nz(c.name+(c.type||'')).indexOf(q)<0))return;any=1;h+=rw(esc(c.name),n+' ردیف · آخرین: '+last,balChip(b[c.name]||0)+'<div style="font-size:12px">'+stLbl(b[c.name]||0)+'</div>','op(\'rview\','+i+',0)','op(\'rview\','+i+',1)')});
  return h+(any?'':'<div class="mut">هنوز گزارشی نیست.</div>')}
 function vRview(){var i=V.rview,c=S.cust[i];if(!c)return nf();var e=V.e,run=0,F=nz(repQ),rows=[['سند','تاریخ','شرح','بدهکار','بستانکار','مانده']],tr='';
  S.docs.forEach(function(d,k){d.lines.forEach(function(l){if(l.c!=c.name)return;var s=l.t=='pay'?l.a:-l.a;run+=s;if(F&&nz(d.no+d.date+d.desc).indexOf(F)<0)return;if(repF&&d.date<repF)return;if(repT&&d.date>repT)return;
   rows.push([d.no,d.date,d.desc,s>0?fmt(l.a):'',s<0?fmt(l.a):'',fmt(Math.abs(run))]);
   tr+='<tr><td>'+d.no+'</td><td>'+d.date+'</td><td>'+esc(d.desc)+'</td><td>'+(s>0?'<span class="chip d">'+fmt(l.a)+'</span>':'')+'</td><td>'+(s<0?'<span class="chip c">'+fmt(l.a)+'</span>':'')+'</td><td class="nb">'+fmt(Math.abs(run))+'</td>'+(e?'<td class="np"><button class="g sm" onclick="editDoc('+k+')">ویرایش</button><button class="g r sm" onclick="delDoc('+k+')">حذف</button></td>':'')+'</tr>'})});
  return '<div class="card np"><input placeholder="جستجو: شماره یا شرح" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><div class="ln"><input placeholder="از تاریخ 1405/01/01" value="'+esc(repF)+'" onchange="repF=this.value;render()"><input placeholder="تا تاریخ" value="'+esc(repT)+'" onchange="repT=this.value;render()"></div></div>'
- +'<div class="card"><b>'+esc(c.name)+'</b> '+balChip(run)+' <span class="mut">'+S.cur+'</span><div class="wrap"><table><tr><th>سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th>'+(e?'<th class="np"></th>':'')+'</tr>'+tr+'</table></div><div class="np">'+(e?'<button onclick="V.e=0;render()">پایان ویرایش</button>':'<button class="g" onclick="V.e=1;render()">ویرایش</button>')+'</div>'+(e?'':xb('rv','گزارش '+c.name,rows))+'</div>'}
+ +'<div class="card"><b>'+esc(c.name)+'</b> '+balChip(run)+' <span class="mut">'+S.cur+'</span> '+stLbl(run)+'<div class="wrap"><table><tr><th>سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th>'+(e?'<th class="np"></th>':'')+'</tr>'+tr+'</table></div><div class="np">'+(e?'<button onclick="V.e=0;render()">پایان ویرایش</button>':'<button class="g" onclick="V.e=1;render()">ویرایش</button>')+'</div>'+(e?'':xb('rv','گزارش '+c.name,rows))+'</div>'}
 function vBal(){var b=bal(),D=0,C=0,sd=0,sc=0,rows=[['حساب','نوع','بدهکار','بستانکار']],tr='';
  S.docs.forEach(function(d){d.lines.forEach(function(l){if(l.t=='pay')D+=l.a;else C+=l.a})});
  S.cust.forEach(function(c){var v=b[c.name]||0;if(!v||(tf&&c.type!=tf))return;if(v>0)sd+=v;else sc-=v;rows.push([c.name,c.type||'',v>0?fmt(v):'',v<0?fmt(-v):'']);tr+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.type||'')+'</td><td>'+(v>0?'<span class="chip d">'+fmt(v)+'</span>':'')+'</td><td>'+(v<0?'<span class="chip c">'+fmt(-v)+'</span>':'')+'</td></tr>'});
@@ -269,7 +270,7 @@ function vHelp(){
  ['آلارم','برای سند و یادداشت می‌توان آلارم گذاشت؛ تا وقتی برنامه باز است در زمان تعیین‌شده هشدار می‌دهد.'],
  ['قسط و ابزار','«یادآوری قسط» مبلغ و سررسید را نگه می‌دارد و اقساط سررسیدشده در خانه هشدار می‌دهند. ابزارها: سود، قسط، چک و مبدل تاریخ.'],
  ['سند چندطرفه','با «+ طرف حساب دیگر» تعداد طرف‌ها را زیاد کنید. جمع پرداخت‌ها باید با جمع دریافت‌ها برابر باشد. با تایپ حرف اول نام، حساب‌های مشابه پیشنهاد می‌شوند.'],['فهرست‌ها','در هر فهرست فقط «مشاهده» و «ویرایش» هست؛ حذف، چاپ و ارسال داخل هر مورد است.'],['تراز حساب‌ها','مانده‌ی همه‌ی حساب‌ها و تست صحت (برابری جمع بدهکاری و بستانکاری). می‌توان بر اساس نوع حساب (مشتری، بانک، صندوق، هزینه، درآمد) فیلتر کرد.'],['امنیت و پشتیبان‌گیری','داده‌ها روی همین مرورگر ذخیره می‌شوند. در «مدیریت» می‌توانید رمز ورود بگذارید و نسخه‌ی پشتیبان بگیرید یا بازیابی کنید. مرتب پشتیبان بگیرید. برای بازیابی رمزها یک «سؤال بازیابی» تعریف کنید.']];
- return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut">نسخه Ver5.0Azar</div>';
+ return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut">نسخه Ver5.1Azar</div>';
 }
 
 setInterval(function(){var n=new Date(),now=today()+' '+pad(n.getHours())+':'+pad(n.getMinutes());[S.docs,S.notes,S.inst].forEach(function(L){L.forEach(function(x){var a=x.alarm||x.al;if(a&&a.indexOf('/')>0&&!x.fired&&a<=now){x.fired=1;save();alert('⏰ '+(x.no||x.t||'قسط')+'\n'+(x.desc||x.x||x.d||''))}})})},15000);
