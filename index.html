@@ -70,14 +70,25 @@ img.av{box-shadow:0 4px 8px rgba(var(--sh),.3)}
 .lnk{display:block;padding:8px 0;font-weight:600;color:var(--ac);text-decoration:none;direction:ltr;text-align:right}
 .ft{text-align:center;margin:20px 0 8px;font-size:12px;color:var(--mut)}.ft b{color:var(--ac)}
 #ps{display:none}
+.lg{max-height:56px;max-width:90px;object-fit:contain}
+.ip{max-height:84px;max-width:170px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#dde3ec 0 25%,#fff 0 50%) 0 0/12px 12px;border:1px solid var(--line)}
+.bl{float:left;height:46px;max-width:130px;object-fit:contain;background:rgba(255,255,255,.92);border-radius:12px;padding:4px 8px;box-shadow:0 4px 8px rgba(0,0,0,.25)}
 @media print{.np,header button{display:none!important}body{background:#fff!important;color:#000;min-height:0}
 body.pp #app{display:none!important}body.pp #ps{display:block}
-#ps{direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#14213d}
-.ph{background:linear-gradient(135deg,#3f6591,#1b2a41);color:#fff;border-radius:14px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.pt{font-size:22px;font-weight:800}.pt2{width:100%;border-collapse:collapse;font-size:13px}
-.pt2 th{background:#3f6591;color:#fff;padding:9px 8px;text-align:right}.pt2 td{padding:8px;border-bottom:1px solid #d5dce8}
-.pt2 tr:nth-child(even) td{background:#f2f5fa}.pt2 td.kk{font-weight:700;background:#e6ecf5!important;width:30%}
-.pf{margin-top:18px;padding:10px;text-align:center;background:#1b2a41;color:#fff;border-radius:10px;font-size:12px}}
+#ps{direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#1c2a3a}
+.bar{height:8px;background:linear-gradient(90deg,#1b3a5c,#3f6591 60%,#c9a24b);border-radius:4px;margin-bottom:14px}
+.lh{display:flex;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #1b3a5c;margin-bottom:14px}
+.lg2 img{max-height:76px;max-width:130px;object-fit:contain;display:block}
+.ow{flex:1;font-size:12px;line-height:1.8;color:#4a5a6e}.on{font-size:18px;font-weight:800;color:#1b3a5c}
+.mt{text-align:left;font-size:12px;color:#4a5a6e;white-space:nowrap}
+.tt{font-size:20px;font-weight:800;color:#1b3a5c;margin:4px 0 10px}
+.pt2{width:100%;border-collapse:collapse;font-size:13px}
+.pt2 th{background:#1b3a5c;color:#fff;padding:9px 8px;text-align:right;font-weight:700}
+.pt2 td{padding:8px;border-bottom:1px solid #dbe2ec}.pt2 tr:nth-child(even) td{background:#f4f7fb}
+.pt2 td.kk{font-weight:700;color:#1b3a5c;background:#e9eff7!important;width:30%}
+.ft2{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;padding-top:10px;border-top:1px solid #cfd8e3;font-size:11px;color:#6b7a90}
+.stp{text-align:center;min-width:140px}.stp img{max-height:96px;max-width:160px;object-fit:contain;display:block;margin:0 auto 4px}
+.stp div{border-top:1px solid #9aa8ba;padding-top:3px;color:#4a5a6e}}
 </style>
 </head>
 <body>
@@ -94,11 +105,11 @@ S.first=S.first||Date.now();
 function rid(){return Math.random().toString(36).slice(2,8)}
 S.dev=S.dev||('D'+rid().toUpperCase());S.role=S.role||'solo';S.bc=S.bc||'';S.bname=S.bname||'';S.br=S.br||{};S.dels=S.dels||[];S.alias=S.alias||{};
 S.docs.forEach(function(d,i){if(!d.id){d.id=S.dev+'-'+Date.now().toString(36)+rid().slice(0,3)+i;d.ts=d.ts||Date.now()}if(d.by===undefined)d.by=''});
-var VER='Ver7.0Azar',KV=['dv','cv','nv','iv','pr'],FT='<div class="ft">طراحی توسط <b>وحید گل دی پور</b></div>';
+var VER='Ver8.0Azar',KV=['dv','cv','nv','iv','pr'],FT='<div class="ft">طراحی توسط <b>وحید گل دی پور</b></div>';
 var TI={doc:['📝','#3f6591'],docs:['🗂️','#5b6fd6'],cust:['👥','#1f9d8a'],rep:['📊','#c9772b'],bal:['⚖️','#8a5cc6'],notes:['🗒️','#c9a21b'],inst:['💳','#c24a4a'],tools:['🧮','#4a8f3c'],mgmt:['⚙️','#5a6b7d'],help:['❓','#2a9bb5'],contact:['💬','#d0508a'],about:['ℹ️','#6a6f86']};
 var tab='home',ed=-1,repC='',repQ='',repF='',repT='',tf='',bf='',unl=false,XD={};
 var TYPES=['مشتری','بانک','صندوق','هزینه','درآمد','سایر'],LM={'یک‌ماهه (رایگان)':1,'۶ ماهه':6,'۹ ماهه':9,'یک‌ساله':12,'دو ساله':24,'دائمی':0};
-function save(){try{localStorage.setItem('sanad2',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('sanad2',JSON.stringify(S))}catch(e){if(!window.qa){window.qa=1;alert('حافظه‌ی مرورگر پر است و اطلاعات ذخیره نشد. حجم تصاویر را کم کنید یا پشتیبان بگیرید.')}}}
 function $(i){return document.getElementById(i)}
 function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function num(s){return parseInt(String(s).replace(/[^\d]/g,''))||0}
@@ -126,22 +137,37 @@ window.addEventListener('popstate',function(e){show(e.state&&e.state.t||'home')}
 
 /* ---------- exports ---------- */
 function xb(k,title,rows){XD[k]={t:title,r:rows};return '<div class="np"><button class="g" onclick="pr(\''+k+'\')">چاپ / PDF</button><button class="g" onclick="ex(\''+k+'\',\'txt\')">متن</button><button class="g" onclick="ex(\''+k+'\',\'doc\')">Word</button><button class="g" onclick="ex(\''+k+'\',\'xls\')">Excel</button><button class="g" onclick="ex(\''+k+'\',\'png\')">عکس</button></div>'}
-function pr(k){var x=XD[k],kv=KV.indexOf(k)>=0,T=function(v){return typeof v=='number'?fmt(v):esc(v)},h='<div class="ph"><div><div class="pt">📒 حسابداری سندی</div><div>'+esc(x.t)+'</div></div><div>'+today()+'</div></div><table class="pt2">';
+function loadI(u){return new Promise(function(r){if(!u)return r(null);var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=u})}
+function fitD(g,im,x,y,w,h,al){var r=Math.min(w/im.width,h/im.height),dw=im.width*r,dh=im.height*r;g.drawImage(im,al=='r'?x+w-dw:al=='c'?x+(w-dw)/2:x,y+(h-dh)/2,dw,dh)}
+function pngX(k){var x=XD[k],P=S.prof;Promise.all([loadI(P.logo),loadI(P.stamp)]).then(function(im){
+ var r=x.r,kv=KV.indexOf(k)>=0,w=900,rh=48,n=r.length,o=ownL(),top=190,H=top+60+n*rh+230,c=document.createElement('canvas');c.width=w;c.height=H;var g=c.getContext('2d'),F='Vazirmatn,Tahoma,sans-serif',T=function(v){return typeof v=='number'?fmt(v):String(v==null?'':v)},N='#1b3a5c';
+ g.fillStyle='#fff';g.fillRect(0,0,w,H);var gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,N);gr.addColorStop(.6,'#3f6591');gr.addColorStop(1,'#c9a24b');g.fillStyle=gr;g.fillRect(0,0,w,12);
+ g.direction='rtl';var rx=w-44,tx=rx;
+ if(im[0]){fitD(g,im[0],w-44-130,34,130,96,'r');tx=w-44-146}
+ g.textAlign='right';g.fillStyle=N;g.font='bold 27px '+F;g.fillText(o.length?o[0]:'📒 حسابداری سندی',tx,62);g.fillStyle='#4a5a6e';g.font='16px '+F;o.slice(1,4).forEach(function(t,i){g.fillText(t.slice(0,48),tx,92+i*26)});
+ g.textAlign='left';g.fillStyle='#4a5a6e';g.font='16px '+F;g.fillText('تاریخ: '+today(),44,62);
+ g.fillStyle=N;g.fillRect(44,150,w-88,3);
+ g.textAlign='right';g.fillStyle=N;g.font='bold 28px '+F;g.fillText(x.t.slice(0,40),w-44,top+8);
+ var y0=top+30,cols=Math.max(1,r[0].length),cw=(w-88)/cols;
+ r.forEach(function(row,i){var y=y0+i*rh,hd=i==0&&!kv;if(hd){g.fillStyle=N;g.fillRect(44,y,w-88,rh)}else if(kv&&true){g.fillStyle=i%2?'#f4f7fb':'#fff';g.fillRect(44,y,w-88,rh)}else if(i%2){g.fillStyle='#f4f7fb';g.fillRect(44,y,w-88,rh)}
+  g.fillStyle='#dbe2ec';g.fillRect(44,y+rh-1,w-88,1);
+  row.forEach(function(v,j){g.textAlign='right';g.fillStyle=hd?'#fff':(kv&&j==0?N:'#1c2a3a');g.font=(hd||(kv&&j==0)?'bold ':'')+'17px '+F;g.fillText(T(v).slice(0,Math.floor(cw/9)),w-44-10-j*cw,y+rh*.64)})});
+ var fy=y0+n*rh+34;g.fillStyle='#cfd8e3';g.fillRect(44,fy,w-88,1);
+ g.textAlign='right';g.fillStyle='#6b7a90';g.font='14px '+F;g.fillText('تهیه‌شده با «حسابداری سندی»',w-44,fy+34);g.fillText('طراحی: وحید گل دی پور · 09371226509',w-44,fy+58);
+ if(im[1])fitD(g,im[1],44,fy+16,170,104,'c');
+ g.fillStyle='#9aa8ba';g.fillRect(44,fy+128,170,1);g.textAlign='center';g.fillStyle='#4a5a6e';g.font='14px '+F;g.fillText('مهر و امضا',44+85,fy+150);
+ c.toBlob(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=x.t+'.png';a.click()})})}
+function pr(k){var x=XD[k],kv=KV.indexOf(k)>=0,P=S.prof,o=ownL(),T=function(v){return typeof v=='number'?fmt(v):esc(v)};
+ var h='<div class="bar"></div><div class="lh">'+(P.logo?'<div class="lg2"><img src="'+P.logo+'"></div>':'')+'<div class="ow">'+(o.length?'<div class="on">'+esc(o[0])+'</div>'+o.slice(1).map(function(t){return '<div>'+esc(t)+'</div>'}).join(''):'<div class="on">📒 حسابداری سندی</div>')+'</div><div class="mt">تاریخ: '+today()+'</div></div><div class="tt">'+esc(x.t)+'</div><table class="pt2">';
  x.r.forEach(function(row,i){h+='<tr>'+row.map(function(c,j){return (i==0&&!kv)?'<th>'+T(c)+'</th>':'<td'+(kv&&j==0?' class="kk"':'')+'>'+T(c)+'</td>'}).join('')+'</tr>'});
- h+='</table><div class="pf">طراحی توسط وحید گل دی پور · 09371226509 · v.goldypoor@gmail.com</div>';var e=$('ps');if(!e){e=document.createElement('div');e.id='ps';document.body.appendChild(e)}e.innerHTML=h;document.body.classList.add('pp');window.print()}
+ h+='</table><div class="ft2"><div>تهیه‌شده با «حسابداری سندی»<br>طراحی: وحید گل دی پور · 09371226509</div><div class="stp">'+(P.stamp?'<img src="'+P.stamp+'">':'<div style="height:60px;border:0"></div>')+'<div>مهر و امضا</div></div></div>';
+ var e=$('ps');if(!e){e=document.createElement('div');e.id='ps';document.body.appendChild(e)}e.innerHTML=h;document.body.classList.add('pp');
+ var im=Array.prototype.slice.call(e.querySelectorAll('img')).map(function(i){return i.decode?i.decode().catch(function(){}):0});Promise.all(im).then(function(){window.print()})}
 window.onafterprint=function(){document.body.classList.remove('pp')};
 function dl(n,m,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:m}));a.download=n;a.click()}
 function ex(k,kind){var x=XD[k],tx=x.t+'\n'+x.r.map(function(r){return r.join(' | ')}).join('\n');
  if(kind=='txt'){if(navigator.share){navigator.share({title:x.t,text:tx}).catch(function(){})}else dl(x.t+'.txt','text/plain',tx)}
- else if(kind=='png'){var r=x.r,kv=KV.indexOf(k)>=0,w=820,rh=44,hh=112,n=r.length,H=hh+n*rh+86,c=document.createElement('canvas');c.width=w;c.height=H;var g=c.getContext('2d'),F='Vazirmatn,Tahoma,sans-serif',T=function(v){return typeof v=='number'?fmt(v):String(v==null?'':v)};
- g.fillStyle='#eef2f8';g.fillRect(0,0,w,H);var gr=g.createLinearGradient(0,0,w,hh);gr.addColorStop(0,'#4d7ab0');gr.addColorStop(1,'#1b2a41');g.fillStyle=gr;g.fillRect(0,0,w,hh);
- g.direction='rtl';g.textAlign='right';g.fillStyle='#fff';g.font='bold 28px '+F;g.fillText('📒 حسابداری سندی',w-24,46);g.font='20px '+F;g.fillText(x.t,w-24,84);g.textAlign='left';g.font='16px '+F;g.fillText(today(),24,46);
- g.shadowColor='rgba(20,33,61,.3)';g.shadowBlur=16;g.shadowOffsetY=5;g.fillStyle='#fff';g.fillRect(16,hh+14,w-32,n*rh+4);g.shadowColor='transparent';
- var cols=Math.max(1,r[0].length),cw=(w-56)/cols;
- r.forEach(function(row,i){var y=hh+16+i*rh,hd=i==0&&!kv;if(hd){g.fillStyle='#3f6591';g.fillRect(16,y,w-32,rh)}else if(i%2){g.fillStyle='#f2f5fa';g.fillRect(16,y,w-32,rh)}
-  row.forEach(function(v,j){g.textAlign='right';g.fillStyle=hd?'#fff':(kv&&j==0?'#3f6591':'#14213d');g.font=(hd||(kv&&j==0)?'bold ':'')+'16px '+F;g.fillText(T(v).slice(0,Math.floor(cw/8.5)),w-28-j*cw,y+rh*.65)})});
- var fy=hh+n*rh+38;g.fillStyle='#1b2a41';g.fillRect(0,fy,w,H-fy);g.fillStyle='#fff';g.textAlign='center';g.font='bold 16px '+F;g.fillText('طراحی توسط وحید گل دی پور',w/2,fy+28);g.font='13px '+F;g.fillText('09371226509 · v.goldypoor@gmail.com',w/2,fy+50);
- c.toBlob(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=x.t+'.png';a.click()})}
+ else if(kind=='png'){pngX(k)}
  else if(kind=='xls')dl(x.t+'.csv','text/csv',x.r.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'));
  else dl(x.t+'.doc','application/msword','<html dir="rtl"><meta charset="utf-8"><h3>'+esc(x.t)+'</h3><table border="1">'+x.r.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></html>')}
 
@@ -156,7 +182,7 @@ function render(){
 function vHome(){
  var b=bal(),cr=0,db=0,over=[],t=today(),late=S.inst.filter(function(i){return i.due<=t}).length;
  for(var k in b){if(b[k]>0)cr+=b[k];else{db-=b[k];if(-b[k]>S.alert)over.push(k)}}
- return '<div class="ban"><div class="bt">📒 حسابداری سندی</div><div class="bs">طراحی توسط وحید گل دی پور</div>'+roleChip()+(S.prof.name||S.prof.family?'<div>👤 <b>'+esc((S.prof.name||'')+' '+(S.prof.family||''))+'</b> <span style="opacity:.85">'+esc([S.prof.job,S.prof.phone].filter(Boolean).join(' · '))+'</span></div>':'<div style="opacity:.85">پروفایل مدیر را از «مدیریت» تکمیل کنید</div>')+'<div class="clock" id="clk"></div><div id="dt"></div></div>'
+ return '<div class="ban">'+(S.prof.logo?'<img class="bl" src="'+S.prof.logo+'">':'')+'<div class="bt">📒 حسابداری سندی</div><div class="bs">طراحی توسط وحید گل دی پور</div>'+roleChip()+(S.prof.name||S.prof.family?'<div>'+(S.prof.photo?'<img class="av" style="width:36px;height:36px;vertical-align:middle" src="'+S.prof.photo+'"> ':'👤 ')+'<b>'+esc((S.prof.name||'')+' '+(S.prof.family||''))+'</b> <span style="opacity:.85">'+esc([S.prof.job,S.prof.phone].filter(Boolean).join(' · '))+'</span></div>':'<div style="opacity:.85">پروفایل مدیر را از «مدیریت» تکمیل کنید</div>')+'<div class="clock" id="clk"></div><div id="dt"></div></div>'
  +(over.length?'<div class="warn">بدهی بیش از سقف هشدار: '+over.map(esc).join('، ')+'</div>':'')
  +(late?'<div class="warn">'+late+' قسط سررسید شده یا امروز است</div>':'')+licW()
  +'<div class="stats"><div class="card"><div class="mut">بدهی من</div><div class="big nr">'+fmt(db)+'</div><div class="mut">'+S.cur+'</div></div><div class="card"><div class="mut">طلب من</div><div class="big ng">'+fmt(cr)+'</div><div class="mut">'+S.cur+'</div></div></div>'
@@ -193,9 +219,9 @@ function addL(){rd();DL.push({c:'',t:'pay',a:0});$('dl').innerHTML=dls();diff()}
 function rmL(i){rd();DL.splice(i,1);$('dl').innerHTML=dls();diff()}
 function sug(i){var v=nz($('c'+i).value),b=$('sg'+i),h='';if(v)S.cust.forEach(function(c,k){if(nz(c.name).indexOf(v)==0&&h.split('si').length<7)h+='<div class="si" onclick="pk('+i+','+k+')">'+esc(c.name)+' <span class="mut">'+esc(c.type||'')+'</span></div>'});b.innerHTML=h}
 function pk(i,k){$('c'+i).value=S.cust[k].name;$('sg'+i).innerHTML=''}
-function vDoc(){var D=ed>=0?S.docs[ed]:null,d0=D?D.date:today(),no=D?D.no:nextNo(d0);
+function vDoc(){if(!licSt().ok)return lockMsg();var D=ed>=0?S.docs[ed]:null,d0=D?D.date:today(),no=D?D.no:nextNo(d0);
  return '<div class="card"><div class="row"><div><label>شماره سند</label><input id="dn" readonly value="'+no+'"></div><div><label>تاریخ سند</label><input id="dd" value="'+d0+'"'+(D?' readonly':' onchange="$(\'dn\').value=nextNo(this.value)"')+'></div></div><div id="dl">'+dls()+'</div><div id="df" class="mut"></div><button class="g" onclick="addL()">+ طرف حساب دیگر</button><label>شرح</label><textarea id="ds">'+esc(D?D.desc:'')+'</textarea><label>آلارم</label>'+alH('al',D&&D.alarm)+'<button onclick="issue()">'+(D?'ذخیره ویرایش':'ثبت')+'</button><div id="msg" class="mut"></div></div>'}
-function issue(){rd();var m=$('msg'),ls=DL.map(function(l){return{c:canon(l.c),t:l.t,a:l.a}}),p=0,q=0,nm={};
+function issue(){if(!gate())return;rd();var m=$('msg'),ls=DL.map(function(l){return{c:canon(l.c),t:l.t,a:l.a}}),p=0,q=0,nm={};
  for(var i=0;i<ls.length;i++){var l=ls[i];if(!l.c||!l.a){m.textContent='نام و مبلغ همه‌ی ردیف‌ها را وارد کنید.';return}if(nm[l.c]){m.textContent='نام هر حساب فقط یک بار در سند بیاید.';return}nm[l.c]=1;if(l.t=='pay')p+=l.a;else q+=l.a}
  if(!p||!q||p!=q){m.textContent='جمع پرداخت‌ها باید با جمع دریافت‌ها برابر باشد.';return}
  var pd=parseD($('dd').value.trim());if(!pd){m.textContent='تاریخ را مثل 1405/07/07 وارد کنید.';return}
@@ -211,7 +237,7 @@ function vDocs(){var q=nz(repQ),L=[],cur='',h='<div class="card np">'+bsel()+'<i
   h+=rw(d.no+bdg(d)+' <span class="mut">'+d.date+(d.alarm?' ⏰':'')+'</span>',chips(c[0],'d')+' '+chips(c[1],'c'),'<span class="nb">'+fmt(dsum(d))+'</span>','op(\'dview\','+x.i+',0)',own(d)?'editDoc('+x.i+')':'')});
  return h+(L.length?xb('docs','لیست اسناد',rows):'<div class="mut">سندی نیست.</div>')}
 function vDview(){var i=V.dview,d=S.docs[i];if(!d)return nf();var rows=[['شماره',d.no],['تاریخ',d.date]].concat(d.lines.map(function(l){return[l.c,(l.t=='pay'?'پرداخت به او ':'دریافت از او ')+fmt(l.a)]})).concat([['شرح',d.desc]]);
- return '<div class="card"><b>'+d.no+'</b>'+bdg(d)+' · '+d.date+(d.alarm?' <span class="na">⏰ '+d.alarm+'</span>':'')+d.lines.map(function(l){return '<div class="row" style="margin-top:6px;align-items:center"><span class="chip '+(l.t=='pay'?'d':'c')+'">'+esc(l.c)+'</span><span class="mut">'+(l.t=='pay'?'بدهکار':'بستانکار')+'</span><b class="nb">'+fmt(l.a)+'</b></div>'}).join('')+'<div class="mut" style="margin:8px 0">'+esc(d.desc)+'</div><div class="np">'+(own(d)?'<button onclick="editDoc('+i+')">ویرایش</button><button class="r" onclick="delDoc('+i+',1)">حذف</button>':'')+(d.alarm?'<button class="g" onclick="icsI(\'d\','+i+')">⏰ تقویم گوشی</button>':'')+'</div>'+xb('dv','سند '+d.no,rows)+'</div>'}
+ return '<div class="card">'+lhS()+'<b>'+d.no+'</b>'+bdg(d)+' · '+d.date+(d.alarm?' <span class="na">⏰ '+d.alarm+'</span>':'')+d.lines.map(function(l){return '<div class="row" style="margin-top:6px;align-items:center"><span class="chip '+(l.t=='pay'?'d':'c')+'">'+esc(l.c)+'</span><span class="mut">'+(l.t=='pay'?'بدهکار':'بستانکار')+'</span><b class="nb">'+fmt(l.a)+'</b></div>'}).join('')+'<div class="mut" style="margin:8px 0">'+esc(d.desc)+'</div><div class="np">'+(own(d)?'<button onclick="editDoc('+i+')">ویرایش</button><button class="r" onclick="delDoc('+i+',1)">حذف</button>':'')+(d.alarm?'<button class="g" onclick="icsI(\'d\','+i+')">⏰ تقویم گوشی</button>':'')+'</div>'+(S.prof.stamp?'<img class="ip" style="float:left;max-height:72px" src="'+S.prof.stamp+'"><div style="clear:both"></div>':'')+xb('dv','سند '+d.no,rows)+'</div>'}
 function editDoc(i){ed=i;initDL(i);tab='doc';history.pushState({t:'doc',n:(history.state.n||0)+1},'','#doc');render()}
 function delDoc(i,b){if(confirm('این سند حذف شود؟')){var d=S.docs[i];if(d)S.dels.push({id:d.id,ts:Date.now()});S.docs.splice(i,1);save();if(b)back();else render()}}
 
@@ -221,7 +247,7 @@ function tsel(f,v){return '<select onchange="'+f+'">'+TYPES.map(function(t){retu
 function vCust(){var b=bal(),q=nz(repQ),h='<div class="card np"><details><summary>+ افزودن مشتری</summary><div class="row"><input id="nc" placeholder="نام و نام خانوادگی"><select id="ntp">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div><button onclick="addC()">افزودن</button></details><input placeholder="جستجو: نام، شغل، آدرس" value="'+esc(repQ)+'" onchange="repQ=this.value;render()"><select onchange="tf=this.value;render()"><option value="">همه‌ی انواع</option>'+TYPES.map(function(t){return '<option'+(t==tf?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
  S.cust.forEach(function(c,i){if(q&&nz(c.name+c.job+c.addr+c.note+(c.type||'')).indexOf(q)<0)return;if(tf&&(c.type||'مشتری')!=tf)return;h+=rw(esc(c.name),esc((c.type||'مشتری')+(c.job?' · '+c.job:'')),balChip(b[c.name]||0),'op(\'cview\','+i+',0)','op(\'cview\','+i+',1)')});
  return h}
-function addC(){addCust($('nc').value,$('ntp').value);save();render()}
+function addC(){if(!gate())return;addCust($('nc').value,$('ntp').value);save();render()}
 function rn(i,inp){var n=inp.value.trim(),o=S.cust[i].name;if(!n||S.cust.some(function(x,j){return j!=i&&x.name==n})){alert('نام نامعتبر یا تکراری است');inp.value=o;return}S.docs.forEach(function(d){var ch=0;d.lines.forEach(function(l){if(l.c==o){l.c=n;ch=1}});if(ch)d.ts=Date.now()});S.cust[i].name=n;save()}
 function mergeAcc(i){var c=S.cust[i],t=prompt('نام حسابی که «'+c.name+'» باید در آن ادغام شود (دقیقاً مثل لیست مشتریان):');if(!t)return;var k=nz(t),j=-1;S.cust.forEach(function(x,q){if(nz(x.name)==k)j=q});if(j<0||j==i){alert('حساب مقصد پیدا نشد');return}if(!confirm('همه‌ی اسناد «'+c.name+'» به «'+S.cust[j].name+'» منتقل و این حساب حذف شود؟'))return;var T=S.cust[j].name,o=c.name;S.docs.forEach(function(d){var ch=0;d.lines.forEach(function(l){if(l.c==o){l.c=T;ch=1}});if(ch)d.ts=Date.now()});S.alias[nz(o)]=T;S.cust.splice(i,1);save();back()}
 function delC(i){if(S.docs.some(function(d){return d.lines.some(function(l){return l.c==S.cust[i].name})})){alert('این مشتری سند دارد و قابل حذف نیست.');return}if(confirm('حذف شود؟')){S.cust.splice(i,1);save();back()}}
@@ -256,7 +282,7 @@ function vNotes(){var h='<div class="card np"><button onclick="op(\'nview\',-1,1
 function vNview(){var i=V.nview,N=i>=0?S.notes[i]:{t:'',x:'',al:''};if(i>=0&&!N)return nf();
  if(V.e)return '<div class="card"><input id="nt" placeholder="عنوان" value="'+esc(N.t)+'"><textarea id="nx" placeholder="متن">'+esc(N.x)+'</textarea><label>آلارم</label>'+alH('na',N.al)+'<button onclick="saveN()">ذخیره</button></div>';
  return '<div class="card"><b>'+esc(N.t)+'</b>'+(N.al?'<div class="na">⏰ '+N.al+'</div>':'')+'<div style="margin:8px 0">'+esc(N.x)+'</div><div class="np"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'حذف شود؟\')){S.notes.splice('+i+',1);save();back()}">حذف</button>'+(N.al?'<button class="g" onclick="icsI(\'n\','+i+')">⏰ تقویم گوشی</button>':'')+'</div>'+xb('nv','یادداشت: '+N.t,[['عنوان',N.t],['متن',N.x],['آلارم',N.al||'']])+'</div>'}
-function saveN(){var o={t:$('nt').value,x:$('nx').value,al:alV('na')};if(!o.t&&!o.x)return;var i=V.nview;if(i>=0)S.notes[i]=o;else S.notes.push(o);save();if(o.al&&confirm(CQ))icsFor(o.t||'یادداشت',o.al,o.x);back()}
+function saveN(){if(!gate())return;var o={t:$('nt').value,x:$('nx').value,al:alV('na')};if(!o.t&&!o.x)return;var i=V.nview;if(i>=0)S.notes[i]=o;else S.notes.push(o);save();if(o.al&&confirm(CQ))icsFor(o.t||'یادداشت',o.al,o.x);back()}
 
 /* ---------- installments ---------- */
 function vInst(){var t=today(),h='<div class="card np"><button onclick="op(\'iview\',-1,1)">+ قسط جدید</button></div>',r='',tot=0;
@@ -265,7 +291,7 @@ function vInst(){var t=today(),h='<div class="card np"><button onclick="op(\'ivi
 function vIview(){var i=V.iview,x=i>=0?S.inst[i]:{a:0,due:today(),d:'',al:''};if(i>=0&&!x)return nf();
  if(V.e)return '<div class="card"><input id="ia" inputmode="numeric" placeholder="مبلغ" value="'+(x.a?fmt(x.a):'')+'" oninput="this.value=fmt(num(this.value))"><input id="id" placeholder="تاریخ سررسید شمسی 1405/07/30" value="'+x.due+'"><input id="ix" placeholder="شرح" value="'+esc(x.d)+'"><label>آلارم</label>'+alH('ila',x.al)+'<button onclick="saveI()">ذخیره</button></div>';
  var late=x.due<=today();return '<div class="card"><div class="big '+(late?'nr':'na')+'">'+fmt(x.a)+' <span class="mut">'+S.cur+'</span></div><div>سررسید: '+x.due+(late?' ⚠️':'')+'</div>'+(x.al?'<div class="na">⏰ '+x.al+'</div>':'')+'<div class="mut">'+esc(x.d)+'</div><div class="np"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'حذف شود؟\')){S.inst.splice('+i+',1);save();back()}">حذف</button>'+(x.al?'<button class="g" onclick="icsI(\'i\','+i+')">⏰ تقویم گوشی</button>':'')+'</div>'+xb('iv','قسط '+x.due,[['مبلغ',fmt(x.a)],['سررسید',x.due],['شرح',x.d],['آلارم',x.al||'']])+'</div>'}
-function saveI(){var d=parseD($('id').value.trim()),o={a:num($('ia').value),d:$('ix').value,al:alV('ila')};if(!o.a||!d){alert('مبلغ و تاریخ معتبر وارد کنید.');return}o.due=d.y+'/'+pad(d.m)+'/'+pad(d.d);var i=V.iview;if(i>=0)S.inst[i]=o;else S.inst.push(o);save();if(o.al&&confirm(CQ))icsFor('قسط '+fmt(o.a),o.al,o.d);back()}
+function saveI(){if(!gate())return;var d=parseD($('id').value.trim()),o={a:num($('ia').value),d:$('ix').value,al:alV('ila')};if(!o.a||!d){alert('مبلغ و تاریخ معتبر وارد کنید.');return}o.due=d.y+'/'+pad(d.m)+'/'+pad(d.d);var i=V.iview;if(i>=0)S.inst[i]=o;else S.inst.push(o);save();if(o.al&&confirm(CQ))icsFor('قسط '+fmt(o.a),o.al,o.d);back()}
 
 /* ---------- tools ---------- */
 function vTools(){
@@ -310,7 +336,7 @@ function mergeB(txt,nm){var o;try{o=JSON.parse(String(txt).replace(/^\ufeff/,'')
  (o.dels||[]).forEach(function(t){var i=idx[t.id];if(i!==undefined&&S.docs[i]&&S.docs[i].ts<=t.ts){S.docs[i]=null;rm++}});
  S.docs=S.docs.filter(Boolean);b[o.dev]={code:o.bc,name:o.name||'',last:Date.now()};
  return nm+' ('+o.bc+'): '+a+' سند جدید، '+u+' به‌روز، '+sk+' تکراری'+(rm?'، '+rm+' حذف':'')+(bd?'، '+bd+' نامعتبر':'')+(nc?'، '+nc+' مشتری جدید':'')}
-function imp(fs){var n=fs.length,m=[],k=0;if(!n)return;Array.prototype.forEach.call(fs,function(f){var r=new FileReader();r.onload=function(){m.push(mergeB(r.result,f.name));if(++k==n){save();alert(m.join('\n\n'));render()}};r.readAsText(f)})}
+function imp(fs){if(!gate())return;var n=fs.length,m=[],k=0;if(!n)return;Array.prototype.forEach.call(fs,function(f){var r=new FileReader();r.onload=function(){m.push(mergeB(r.result,f.name));if(++k==n){save();alert(m.join('\n\n'));render()}};r.readAsText(f)})}
 function rmBr(dv){var c=S.br[dv]&&S.br[dv].code;if(!c||!confirm('همه‌ی اسناد دریافت‌شده از '+c+' از این دستگاه حذف شود؟'))return;S.docs.forEach(function(d){if(d.by==c)S.dels.push({id:d.id,ts:Date.now()})});S.docs=S.docs.filter(function(d){return d.by!=c});delete S.br[dv];save();render()}
 function vSync(){var r=S.role,codes=['B1','B2','B3','B4','B5','B6'],h='<div class="card"><div>🆔 کد یکتای این دستگاه: <b class="nb" dir="ltr">'+S.dev+'</b></div><div class="mut">خودکار ساخته شده و تکراری نیست.</div><label style="margin-top:8px">نقش این دستگاه</label><select onchange="setRole(this.value)">'+[['solo','تک‌کاربره (مستقل)'],['branch','زیرمجموعه — فایل را برای مدیر می‌فرستد'],['manager','مدیر — فایل زیرمجموعه‌ها را تجمیع می‌کند']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]==r?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>';
  if(r=='branch')h+='<div class="card"><label>کد زیرمجموعه (مدیر تعیین می‌کند)</label><select onchange="setBc(this.value)"><option value="">انتخاب…</option>'+codes.map(function(c){return '<option'+(c==S.bc?' selected':'')+'>'+c+'</option>'}).join('')+'</select><input placeholder="نام این زیرمجموعه (مثلاً شعبه مرکز)" value="'+esc(S.bname)+'" onchange="S.bname=this.value;save()"><div class="mut">اسناد من: <b>'+S.docs.filter(own).length+'</b>'+(S.lastExp?' · آخرین ارسال: '+new Date(S.lastExp).toLocaleString('fa-IR'):'')+'</div><button onclick="expB()">📤 ساخت و ارسال فایل برای مدیر</button><div class="mut">فایل را با واتساپ، تلگرام، ایتا، بله یا ایمیل برای مدیر بفرستید.</div></div>';
@@ -323,19 +349,23 @@ function vSync(){var r=S.role,codes=['B1','B2','B3','B4','B5','B6'],h='<div clas
 var F7=[['name','نام'],['family','نام خانوادگی'],['phone','شماره تلفن'],['job','شغل'],['addr','آدرس'],['email','ایمیل'],['note','یادداشت']];
 function pcol(){F7.forEach(function(f){var e=$('pf_'+f[0]);if(e)S.prof[f[0]]=e.value});Object.keys(S.prof.soc).forEach(function(k,j){var e=$('sc_'+j);if(e)S.prof.soc[k]=e.value});save()}
 function addSoc(v){if(!v)return;pcol();S.prof.soc[v]=S.prof.soc[v]||'';save();render()}
+function ownL(){var P=S.prof;return[[P.name,P.family].filter(Boolean).join(' '),P.job,[P.phone,P.email].filter(Boolean).join(' · '),P.addr].filter(Boolean)}
+function lhS(){var P=S.prof,o=ownL();if(!P.logo&&!o.length)return'';return '<div class="row" style="align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)">'+(P.logo?'<img class="lg" src="'+P.logo+'" style="flex:0 0 auto">':'')+'<div style="flex:3">'+(o[0]?'<b>'+esc(o[0])+'</b>':'')+o.slice(1).map(function(t){return '<div class="mut">'+esc(t)+'</div>'}).join('')+'</div></div>'}
+function imgB(k,t,h){var v=S.prof[k];return '<div class="card" style="padding:8px"><b>'+t+'</b> <span class="mut">'+h+' · حداکثر ۳۰۰ کیلوبایت</span><div style="margin:6px 0">'+(v?'<img class="ip" src="'+v+'"> <span class="mut">'+Math.round(v.length*.75/1024)+' KB</span>':'<span class="mut">انتخاب نشده</span>')+'</div><input type="file" accept="image/*" onchange="pImg(\''+k+'\',this)">'+(v?'<button class="g r sm" onclick="pcol();delete S.prof.'+k+';save();render()">حذف</button>':'')+'</div>'}
+function pImg(k,inp){var f=inp.files[0];if(!f)return;pcol();var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var ph=k=='photo',mx=ph?320:520,sc=Math.min(1,mx/(ph?Math.min(im.width,im.height):Math.max(im.width,im.height))),out='';
+ for(var t=0;t<14;t++){var c=document.createElement('canvas'),g;if(ph){var q=Math.min(im.width,im.height);c.width=c.height=Math.max(32,Math.round(q*sc));g=c.getContext('2d');g.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.85)}else{c.width=Math.max(32,Math.round(im.width*sc));c.height=Math.max(16,Math.round(im.height*sc));g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/png')}
+  if(out.length*.75<=307200)break;sc*=.8}
+ if(out.length*.75>307200){alert('نتوانستم تصویر را به زیر ۳۰۰ کیلوبایت برسانم؛ تصویر کوچک‌تری انتخاب کنید.');return}S.prof[k]=out;save();render()};im.onerror=function(){alert('فایل تصویر نامعتبر است')};im.src=r.result};r.readAsDataURL(f)}
 function saveP(){pcol();V.e=0;render()}
 function vProf(){var P=S.prof,has=P.name||P.family,e=V.e||!has,so=P.soc;
- if(e)return '<div class="card">'+F7.map(function(f){return '<input id="pf_'+f[0]+'" placeholder="'+f[1]+'" value="'+esc(P[f[0]])+'">'}).join('')+'<select onchange="addSoc(this.value)"><option value="">افزودن آیدی پیام‌رسان…</option>'+SOC.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+Object.keys(so).map(function(k,j){return '<label>'+k+'</label><input dir="ltr" id="sc_'+j+'" value="'+esc(so[k])+'">'}).join('')+'<button onclick="saveP()">ذخیره</button></div>';
+ if(e)return '<div class="card">'+F7.map(function(f){return '<input id="pf_'+f[0]+'" placeholder="'+f[1]+'" value="'+esc(P[f[0]])+'">'}).join('')+'<select onchange="addSoc(this.value)"><option value="">افزودن آیدی پیام‌رسان…</option>'+SOC.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'+Object.keys(so).map(function(k,j){return '<label>'+k+'</label><input dir="ltr" id="sc_'+j+'" value="'+esc(so[k])+'">'}).join('')+imgB('photo','عکس پرسنلی','(مربعی)')+imgB('logo','لوگو','(ترجیحاً PNG شفاف)')+imgB('stamp','مهر / امضا','(ترجیحاً PNG شفاف)')+'<button onclick="saveP()">ذخیره</button></div>';
  var rows=F7.map(function(f){return[f[1],P[f[0]]||'']}).concat(Object.keys(so).map(function(k){return[k,so[k]]}));
- return '<div class="card"><div class="big">👤 '+esc((P.name||'')+' '+(P.family||''))+'</div>'+rows.slice(2).filter(function(r){return r[1]}).map(function(r){return '<div><span class="mut">'+r[0]+': </span>'+esc(r[1])+'</div>'}).join('')+'<div class="np" style="margin-top:8px"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'پروفایل حذف شود؟\')){S.prof={soc:{}};save();render()}">حذف</button></div>'+xb('pr','پروفایل مدیر',rows)+'</div>'}
+ return '<div class="card"><div class="row" style="align-items:center">'+(P.photo?'<img class="av" src="'+P.photo+'">':'')+(P.logo?'<img class="ip" src="'+P.logo+'">':'')+(P.stamp?'<img class="ip" src="'+P.stamp+'">':'')+'</div><div class="big">👤 '+esc((P.name||'')+' '+(P.family||''))+'</div>'+rows.slice(2).filter(function(r){return r[1]}).map(function(r){return '<div><span class="mut">'+r[0]+': </span>'+esc(r[1])+'</div>'}).join('')+'<div class="np" style="margin-top:8px"><button onclick="V.e=1;render()">ویرایش</button><button class="g r" onclick="if(confirm(\'پروفایل حذف شود؟\')){S.prof={soc:{}};save();render()}">حذف</button></div>'+xb('pr','پروفایل مدیر',rows)+'</div>'}
 function vMgmt(){var P=S.prof,has=P.name||P.family,th=[['light','روشن'],['dark','تاریک'],['choc','کرم شکلاتی'],['navy','سرمه‌ای / زغالی']];
  var h='<div class="rw"><div class="rt"><b>👤 '+(has?esc((P.name||'')+' '+(P.family||'')):'پروفایل مدیر')+'</b><div class="mut">'+(has?esc([P.job,P.phone].filter(Boolean).join(' · ')):'هنوز تکمیل نشده')+'</div></div><div class="rb"><button class="g sm" onclick="op(\'prof\',0,0)">مشاهده</button><button class="g sm" onclick="op(\'prof\',0,1)">ویرایش</button></div></div>'
  +'<div class="rw"><div class="rt"><b>🔄 تجمیع اطلاعات (مدیر / زیرمجموعه)</b><div class="mut">'+roleLbl()+'</div></div><div class="rb"><button class="g sm" onclick="nav(\'sync\')">باز کردن</button></div></div>'+'<details class="card"><summary>پوسته و واحد پول</summary><label>پوسته</label><select onchange="S.theme=this.value;save();render()">'+th.map(function(t){return '<option value="'+t[0]+'"'+(S.theme==t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select><label>واحد پول</label><select onchange="S.cur=this.value;save();render()">'+CUR.map(function(c){return '<option'+(c==S.cur?' selected':'')+'>'+c+'</option>'}).join('')+'</select><label>سقف هشدار بدهی</label><input inputmode="numeric" value="'+fmt(S.alert)+'" oninput="this.value=fmt(num(this.value))" onchange="S.alert=num(this.value);save()"></details>';
- var L=S.lic,D=['یک‌ماهه (رایگان)','۶ ماهه','۹ ماهه','یک‌ساله','دو ساله','دائمی'];
- h+='<details class="card"><summary>لایسنس 🔒</summary>';
- if(!unl)h+='<button onclick="unlock()">ورود با رمز مدیر</button><button class="g" onclick="recover(\'adm\')">فراموشی رمز</button>';
- else h+='<label>شماره اختصاصی مشتری</label><input dir="ltr" value="'+esc(L.id)+'" onchange="S.lic.id=this.value;save()"><label>نام مشتری</label><input value="'+esc(L.name)+'" onchange="S.lic.name=this.value;save()"><label>مدت لایسنس</label><select onchange="S.lic.dur=this.value;S.lic.start=Date.now();save()">'+D.map(function(d){return '<option'+(d==L.dur?' selected':'')+'>'+d+'</option>'}).join('')+'</select><button class="g" onclick="unl=false;render()">قفل</button> <button class="g" onclick="setPin()">تغییر رمز</button>';
- return h+'</details>'+alM()+secH()+rsH()}
+ h+=licH();
+ return h+alM()+secH()+rsH()}
 function alM(){var p=window.Notification?Notification.permission:'unsupported';return '<details class="card"><summary>هشدار آلارم ⏰</summary><div class="mut">وضعیت اعلان: '+(p=='granted'?'<span class="ng">فعال</span>':p=='denied'?'<span class="nr">مسدود (از تنظیمات مرورگر باز کنید)</span>':p=='unsupported'?'پشتیبانی نمی‌شود':'غیرفعال')+'</div><button onclick="askN()">فعال‌سازی اعلان</button><div class="mut" style="margin-top:6px">برای هشدار مطمئن وقتی برنامه کاملاً بسته است، در هر آلارم دکمه‌ی «⏰ تقویم گوشی» را بزنید تا در تقویم گوشی هم ثبت شود.</div></details>'}
 function rsH(){return '<details class="card"><summary>ریست نرم‌افزار 🔒</summary>'+(unl?'<div class="mut">ریست نرم: اسناد، یادداشت‌ها و اقساط پاک می‌شود؛ مشتریان، پروفایل و تنظیمات می‌ماند.<br>ریست سخت: همه‌چیز، حتی رمزها، پاک می‌شود.<br>قبل از هر ریست، نسخه پشتیبان خودکار دانلود می‌شود.</div><button class="g" onclick="rst(\'soft\')">ریست نرم</button><button class="r" onclick="rst(\'hard\')">ریست سخت</button>':'<div class="mut">برای دسترسی، با رمز مدیر وارد شوید.</div><button onclick="unlock()">ورود با رمز مدیر</button><button class="g" onclick="recover(\'adm\')">فراموشی رمز</button>')+'</details>'}
 function rst(k){if(!unl){alert('ابتدا با رمز مدیر وارد شوید');return}
@@ -345,16 +375,29 @@ function rst(k){if(!unl){alert('ابتدا با رمز مدیر وارد شوی�
  if(prompt('برای تأیید بنویسید: ریست')!=='ریست')return;bk();
  if(k=='soft'){S.docs.forEach(function(d){S.dels.push({id:d.id,ts:Date.now()})});S.docs=[];S.notes=[];S.inst=[];save();unl=false;alert('ریست نرم انجام شد');render()}
  else{setTimeout(function(){try{localStorage.removeItem('sanad2');localStorage.removeItem('sanad1');sessionStorage.clear()}catch(e){}location.reload()},800)}}
-function licW(){var m=LM[S.lic.dur];if(!m)return'';var left=Math.ceil(((S.lic.start||S.first)+m*30.4*864e5-Date.now())/864e5);return left<=0?'<div class="warn">لایسنس منقضی شده است. برای تمدید با مدیر تماس بگیرید.</div>':left<=7?'<div class="warn">'+left+' روز تا پایان لایسنس</div>':''}
+async function licVerify(c){try{var q=c.replace(/\s+/g,'').split('.');if(q.length!=2)return null;var pl=b64u(q[0]);if(!(await sigOk(pl,b64u(q[1]))))return null;return JSON.parse(new TextDecoder().decode(pl))}catch(e){return null}}
+function licSt(){var now=Math.max(Date.now(),S.seen||0),P=window.licP;if(P){if(!P.m)return{ok:1,kind:'perm',left:99999};var left=Math.ceil((P.t*864e5+P.m*30.4375*864e5-now)/864e5);return{ok:left>0,kind:'paid',left:left}}var l=Math.ceil((S.first+30*864e5-now)/864e5);return{ok:l>0,kind:'trial',left:l}}
+function gate(){if(licSt().ok)return true;alert('مهلت استفاده یا لایسنس پایان یافته است. برای ادامه‌ی ثبت اطلاعات با مدیریت نرم‌افزار (09371226509) تماس بگیرید و کد لایسنس را در «مدیریت ← لایسنس» وارد کنید. مشاهده، گزارش، پشتیبان‌گیری و خروجی‌ها همچنان فعال است.');return false}
+function lockMsg(){return '<div class="card"><div class="big nr">🔒 مهلت استفاده پایان یافته</div><div style="margin:8px 0">برای ثبت اطلاعات جدید کد لایسنس لازم است. مشاهده‌ی اطلاعات، گزارش‌ها، پشتیبان‌گیری و خروجی‌ها فعال است.</div><a class="lnk" href="tel:09371226509">📞 09371226509 · وحید گل دی پور</a><button onclick="nav(\'mgmt\')">فعال‌سازی لایسنس</button></div>'}
+function licW(){var s=licSt();return !s.ok?'<div class="warn">🔒 مهلت استفاده یا لایسنس پایان یافته؛ برنامه فقط‌خواندنی است. <u onclick="nav(\'mgmt\')">فعال‌سازی</u></div>':(s.kind!='perm'&&s.left<=7?'<div class="warn">'+s.left+' روز تا پایان '+(s.kind=='trial'?'دوره‌ی رایگان':'لایسنس')+'</div>':'')}
+function licH(){var s=licSt(),P=window.licP;return '<details class="card" open><summary>لایسنس 🔑</summary><div>وضعیت: '+(s.kind=='perm'?'<span class="ng">دائمی</span>':s.ok?'<span class="ng">فعال</span> · '+s.left+' روز مانده'+(s.kind=='trial'?' (دوره‌ی رایگان)':''):'<span class="nr">پایان یافته (فقط‌خواندنی)</span>')+'</div>'+(P?'<div class="mut">مشتری: '+esc(P.n||'')+' · '+esc(P.c||'')+'</div>':'')+'<div class="mut" style="margin-top:6px">کد این دستگاه (برای دریافت لایسنس به مدیریت بفرستید):</div><div class="nb" dir="ltr" style="font-size:18px">'+S.dev+'</div><textarea id="lcd" dir="ltr" placeholder="کد لایسنس را اینجا بچسبانید"></textarea><button onclick="licAct()">فعال‌سازی</button>'+(P?'<button class="g r" onclick="licOff()">حذف لایسنس</button>':'')+'</details>'}
+async function licAct(){var c=$('lcd').value.replace(/\s+/g,'');if(!c)return;if(!window.crypto||!crypto.subtle){alert('فعال‌سازی نیاز به اتصال امن (https) دارد');return}var P=await licVerify(c);if(!P){alert('کد لایسنس نامعتبر است');return}if(P.d!='*'&&P.d!=S.dev){alert('این کد برای دستگاه دیگری ساخته شده است');return}window.licP=P;S.lic={code:c};save();alert('لایسنس فعال شد');render()}
+function licOff(){if(confirm('لایسنس حذف شود؟')){window.licP=null;S.lic={};save();render()}}
+function licInit(){S.seen=Math.max(S.seen||0,Date.now());if(S.lic&&S.lic.code&&window.crypto&&crypto.subtle)licVerify(S.lic.code).then(function(P){if(P&&(P.d=='*'||P.d==S.dev)){window.licP=P;render()}})}
 function hh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return String(h)}
 function lk(){var o='';try{o=sessionStorage.getItem('ok')}catch(e){}return !(window.okL||o)}
-var DP='2085918755',MK='582028844',tries=0,lockT=0;
-function lockH(){return '<div class="ban" style="margin-top:6vh"><div class="bt">📒 حسابداری سندی</div><div class="bs">طراحی توسط وحید گل دی پور</div><div>برای ورود، نام کاربری و رمز را وارد کنید</div></div><div class="card"><label>نام کاربری</label><input id="lu" dir="ltr" autocomplete="username" autocapitalize="off"><label>رمز عبور</label><input id="lp" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==\'Enter\')tryL()"><button onclick="tryL()">ورود</button> <button class="g" onclick="var e=$(\'fg\');e.style.display=e.style.display==\'block\'?\'none\':\'block\'">فراموشی رمز</button><div id="fg" style="display:none;margin-top:10px"><div class="mut">در صورت فراموشی رمز، با مدیریت نرم‌افزار تماس بگیرید و کد بازنشانی را از ایشان بگیرید؛ با آن رمز به حالت اولیه برمی‌گردد.</div><a class="lnk" href="tel:09371226509">📞 09371226509 · وحید گل دی پور</a><input id="mk" type="password" dir="ltr" placeholder="کد بازنشانی مدیریت"><button class="r" onclick="mkReset()">بازنشانی رمز به حالت اولیه</button></div></div>'+FT}
+var DP='2085918755',tries=0,lockT=0,PUB={"kty":"EC","crv":"P-256","x":"3y_phBSiiSUBDCvZPvI9qJeTZ4IyHHMiq2V19tBhw7k","y":"YJY06IQThDvyKD9eg-lfT9DAU3eXVGgXnf9_rdhn6P8"};
+function lockH(){return '<div class="ban" style="margin-top:6vh"><div class="bt">📒 حسابداری سندی</div><div class="bs">طراحی توسط وحید گل دی پور</div><div>برای ورود، نام کاربری و رمز را وارد کنید</div></div><div class="card"><label>نام کاربری</label><input id="lu" dir="ltr" autocomplete="username" autocapitalize="off"><label>رمز عبور</label><input id="lp" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==\'Enter\')tryL()"><button onclick="tryL()">ورود</button> <button class="g" onclick="var e=$(\'fg\');e.style.display=e.style.display==\'block\'?\'none\':\'block\'">فراموشی رمز</button><div id="fg" style="display:none;margin-top:10px"><div class="mut">در صورت فراموشی رمز با مدیریت نرم‌افزار تماس بگیرید. «کد دستگاه» و «کد چالش» زیر را برایشان بفرستید و پاسخ را در کادر بچسبانید. پاسخ فقط برای همین دستگاه و همین چالش معتبر است.</div><a class="lnk" href="tel:09371226509">📞 09371226509 · وحید گل دی پور</a><div>کد دستگاه: <b class="nb" dir="ltr">'+S.dev+'</b></div><div>کد چالش: <b class="nb" dir="ltr">'+chal()+'</b></div><textarea id="mk" dir="ltr" placeholder="پاسخ مدیریت را اینجا بچسبانید"></textarea><button class="r" onclick="mkReset()">بازنشانی رمز به حالت اولیه</button></div></div>'+FT}
 function bad(){tries++;if(tries>=5){lockT=Date.now()+3e4;tries=0}}
 function tryL(){if(Date.now()<lockT){alert('چند بار اشتباه وارد شد. ۳۰ ثانیه صبر کنید.');return}
  var u=$('lu').value.trim().toLowerCase();if(u=='admin'&&hh($('lp').value)===(S.lp||DP)){tries=0;window.okL=1;try{sessionStorage.setItem('ok','1')}catch(e){}render()}else{bad();alert('نام کاربری یا رمز اشتباه است')}}
-function mkReset(){if(Date.now()<lockT){alert('چند بار اشتباه وارد شد. ۳۰ ثانیه صبر کنید.');return}
- if(hh($('mk').value.trim())===MK){tries=0;delete S.lp;save();$('mk').value='';alert('رمز ورود به حالت اولیه بازگشت. با نام کاربری و رمز اولیه وارد شوید.')}else{bad();alert('کد بازنشانی نادرست است')}}
+function chal(){if(!window.chl){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',t='';for(var i=0;i<8;i++)t+=A[Math.floor(Math.random()*A.length)];window.chl=t}return window.chl}
+function b64u(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function sigOk(msg,sig){var k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,msg)}
+async function mkReset(){if(Date.now()<lockT){alert('چند بار اشتباه وارد شد. ۳۰ ثانیه صبر کنید.');return}
+ if(!window.crypto||!crypto.subtle){alert('بازنشانی نیاز به اتصال امن (https) دارد');return}
+ var ok=false;try{ok=await sigOk(new TextEncoder().encode('RESET|'+S.dev+'|'+chal()),b64u($('mk').value.replace(/\s+/g,'')))}catch(e){}
+ if(ok){tries=0;window.chl=null;delete S.lp;save();alert('رمز ورود به حالت اولیه بازگشت. با نام کاربری و رمز اولیه وارد شوید.');render()}else{bad();alert('پاسخ مدیریت نادرست است')}}
 function chgPw(){var o=prompt('رمز فعلی:');if(o===null)return;if(hh(o)!==(S.lp||DP)){alert('رمز فعلی اشتباه است');return}var n=prompt('رمز جدید (حداقل ۴ کاراکتر):');if(n&&n.length>=4){S.lp=hh(n);save();alert('رمز ورود تغییر کرد')}}
 function lockNow(){window.okL=0;try{sessionStorage.removeItem('ok')}catch(e){}render()}
 function pinOk(p){return S.pin===p||S.pin===hh(p)}
@@ -387,10 +430,10 @@ function vHelp(){
  ['گزارش و تراز','«گزارش» مانده‌ی هر حساب را با جستجو (شماره، شرح) و فیلتر تاریخ نشان می‌دهد. «تراز حساب‌ها» مانده‌ی همه را یک‌جا می‌آورد و تست صحت (برابری جمع بدهکاری و بستانکاری) را انجام می‌دهد.'],
  ['یادداشت و قسط','یادداشت و قسط هم مثل سند آلارم دارند. اقساط سررسیدشده در صفحه‌ی اصلی هشدار قرمز می‌دهند.'],
  ['آلارم وقتی برنامه بسته است','مرورگرها اجازه نمی‌دهند یک برنامه‌ی وب خودش در زمان مشخص بیدار شود. راه مطمئن: بعد از ثبت آلارم گزینه‌ی «ثبت در تقویم گوشی» را تأیید کنید؛ تقویم گوشی سر وقت زنگ می‌زند. اگر «اعلان» را از مدیریت فعال و برنامه را روی گوشی نصب کنید، تا وقتی برنامه در پس‌زمینه است اعلان هم می‌آید.'],
- ['چاپ، PDF، عکس، Word، Excel','در هر مورد یا فهرست، دکمه‌های «چاپ / PDF» (در پنجره‌ی چاپ «ذخیره به‌صورت PDF» را بزنید)، «متن»، «Word»، «Excel» و «عکس» هست. PDF و عکس با سربرگ رنگی و نام طراح ساخته می‌شوند.'],
- ['ابزار','ماشین‌حساب سود، محاسبه‌ی قسط، محاسبه‌ی چک (ارزش فعلی با نرخ تنزیل) و مبدل تاریخ شمسی، میلادی و قمری.'],
- ['مدیریت و لایسنس','در «مدیریت»: پروفایل مدیر (نام او در صفحه‌ی اصلی دیده می‌شود)، ۴ پوسته، واحد پول، سقف هشدار بدهی (پیش‌فرض ۵۰۰,۰۰۰ تومان) و لایسنس که با رمز مدیر قفل است. یک‌ماهه رایگان؛ ۶ ماهه، ۹ ماهه، یک‌ساله، دو ساله و دائمی.'],
- ['رمز، بازیابی و پشتیبان','ورود به برنامه با نام کاربری و رمز است و از «مدیریت» می‌توانید رمز ورود را تغییر دهید یا برنامه را قفل کنید. اگر رمز ورود را فراموش کردید، با مدیریت نرم‌افزار تماس بگیرید و با کد بازنشانی ایشان رمز به حالت اولیه برمی‌گردد. برای رمز مدیر (لایسنس و ریست) حتماً «سؤال بازیابی» تعریف کنید تا با «فراموشی رمز» بتوانید رمز جدید بسازید. از «دانلود نسخه پشتیبان» مرتب فایل بگیرید و در صورت نیاز بازیابی کنید.'],
+ ['چاپ، PDF، عکس، Word، Excel','در هر مورد یا فهرست، دکمه‌های «چاپ / PDF» (در پنجره‌ی چاپ «ذخیره به‌صورت PDF» را بزنید)، «متن»، «Word»، «Excel» و «عکس» هست. PDF و عکس با سربرگ رسمی شامل لوگو و اطلاعات شما، جدول مرتب و مهر پایین صفحه ساخته می‌شوند.'],
+ ['عکس، لوگو و مهر','در «مدیریت ← پروفایل مدیر ← ویرایش» عکس پرسنلی، لوگو و مهر/امضا را انتخاب کنید (برای لوگو و مهر فایل PNG با زمینه‌ی شفاف بهتر است). هر تصویر خودکار به زیر ۳۰۰ کیلوبایت کوچک می‌شود. لوگو و اطلاعات شما در صفحه‌ی اصلی، صفحه‌ی سند و سربرگ PDF و عکس دیده می‌شود و مهر پایین PDF و عکس می‌آید.'],['ابزار','ماشین‌حساب سود، محاسبه‌ی قسط، محاسبه‌ی چک (ارزش فعلی با نرخ تنزیل) و مبدل تاریخ شمسی، میلادی و قمری.'],
+ ['مدیریت و لایسنس','در «مدیریت»: پروفایل مدیر، ۴ پوسته، واحد پول و سقف هشدار بدهی (پیش‌فرض ۵۰۰,۰۰۰ تومان). ۳۰ روز اول رایگان است. بعد از آن برای ثبت اطلاعات جدید کد لایسنس لازم است: «کد این دستگاه» را از بخش لایسنس برای مدیریت نرم‌افزار (09371226509) بفرستید و کد دریافتی را در همان بخش وارد کنید. مدت‌ها: ۱ ماهه، ۶ ماهه، ۹ ماهه، یک‌ساله، دو ساله و دائمی. بعد از پایان مدت، مشاهده، گزارش، پشتیبان‌گیری و خروجی‌ها همچنان فعال می‌ماند.'],
+ ['رمز، بازیابی و پشتیبان','ورود به برنامه با نام کاربری و رمز است و از «مدیریت» می‌توانید رمز ورود را تغییر دهید یا برنامه را قفل کنید. اگر رمز ورود را فراموش کردید، در صفحه‌ی ورود «فراموشی رمز» را بزنید، کد دستگاه و کد چالش را برای مدیریت نرم‌افزار بفرستید و پاسخ ایشان را بچسبانید تا رمز به حالت اولیه برگردد. برای رمز مدیر (لایسنس و ریست) حتماً «سؤال بازیابی» تعریف کنید تا با «فراموشی رمز» بتوانید رمز جدید بسازید. از «دانلود نسخه پشتیبان» مرتب فایل بگیرید و در صورت نیاز بازیابی کنید.'],
  ['ریست نرم و سخت','هر دو فقط با رمز مدیر و تأیید دوباره انجام می‌شوند و قبلشان پشتیبان خودکار دانلود می‌شود. ریست نرم: اسناد، یادداشت‌ها و اقساط پاک می‌شود. ریست سخت: همه‌چیز از جمله مشتریان، پروفایل، تنظیمات و رمزها پاک می‌شود.'],
  ['نصب روی گوشی','در مرورگر Chrome از منو گزینه‌ی «افزودن به صفحه‌ی اصلی» یا «Install app» را بزنید تا مثل یک برنامه باز شود و آفلاین هم کار کند.'],
  ['تجمیع اطلاعات چند کاربر','تا ۶ زیرمجموعه و یک مدیر. در «مدیریت ← تجمیع اطلاعات»: هر زیرمجموعه نقش «زیرمجموعه» و کد B1 تا B6 (که مدیر می‌دهد) را می‌گذارد و «ساخت و ارسال فایل برای مدیر» را می‌زند. مدیر نقش «مدیر» را انتخاب و فایل‌ها را «دریافت» می‌کند. هر سند کد یکتا دارد، پس دریافت دوباره‌ی یک فایل سند تکراری نمی‌سازد. نام حساب‌ها را در همه‌ی دستگاه‌ها یکسان بنویسید؛ در صورت تفاوت از «ادغام با حساب دیگر» استفاده کنید. اسناد زیرمجموعه را فقط خودش ویرایش یا حذف می‌کند و بعد از ویرایش باید فایل جدید بفرستد.'],['ذخیره‌ی اطلاعات','اطلاعات فقط روی همین دستگاه و همین مرورگر ذخیره می‌شود. با پاک کردن اطلاعات مرورگر از بین می‌رود، پس پشتیبان بگیرید.'],
@@ -398,7 +441,7 @@ function vHelp(){
  return '<div class="card">'+H.map(function(h){return '<details><summary>'+h[0]+'</summary><div>'+h[1]+'</div></details>'}).join('')+'</div><div class="mut" style="text-align:center">نسخه '+VER+'</div>'}
 function notify(t,b){try{if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification('⏰ '+t,{body:b,icon:'icon-192.png',vibrate:[300,150,300],requireInteraction:true,tag:t})});return}}catch(e){}alert('⏰ '+t+'\n'+b)}
 function askN(){if(!window.Notification){alert('این مرورگر اعلان را پشتیبانی نمی‌کند');return}Notification.requestPermission().then(function(p){alert(p=='granted'?'اعلان‌ها فعال شد':'اجازه داده نشد');render()})}
-function chk(){var n=new Date(),now=today()+' '+pad(n.getHours())+':'+pad(n.getMinutes());[S.docs,S.notes,S.inst].forEach(function(L){L.forEach(function(x){var a=x.alarm||x.al;if(a&&a.indexOf('/')>0&&!x.fired&&a<=now){x.fired=1;save();notify(x.no||x.t||'قسط',x.desc||x.x||x.d||'')}})})}
+function chk(){S.seen=Math.max(S.seen||0,Date.now());if(Date.now()-(S.sv||0)>36e5){S.sv=Date.now();save()}var n=new Date(),now=today()+' '+pad(n.getHours())+':'+pad(n.getMinutes());[S.docs,S.notes,S.inst].forEach(function(L){L.forEach(function(x){var a=x.alarm||x.al;if(a&&a.indexOf('/')>0&&!x.fired&&a<=now){x.fired=1;save();notify(x.no||x.t||'قسط',x.desc||x.x||x.d||'')}})})}
 setInterval(chk,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 function icsFor(t,al,d){var m=String(al||'').match(/^(\d+)\/(\d+)\/(\d+) (\d\d):(\d\d)$/);if(!m){alert('برای این مورد آلارمی ثبت نشده');return}var dt=toDate('persian',+m[1],+m[2],+m[3]);if(!dt){alert('تاریخ نامعتبر');return}
  var g=cal('gregory',dt),f=function(D){return D.getFullYear()+pad(D.getMonth()+1)+pad(D.getDate())+'T'+pad(D.getHours())+pad(D.getMinutes())+'00'},st=new Date(g.y,g.m-1,g.d,+m[4],+m[5]),en=new Date(st.getTime()+9e5),q=function(v){return String(v||'').replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n')};
@@ -407,7 +450,7 @@ function icsFor(t,al,d){var m=String(al||'').match(/^(\d+)\/(\d+)\/(\d+) (\d\d):
 function icsI(k,i){var x=k=='d'?S.docs[i]:k=='n'?S.notes[i]:S.inst[i];icsFor(k=='d'?'سند '+x.no:k=='n'?(x.t||'یادداشت'):'قسط '+fmt(x.a),x.alarm||x.al,x.desc||x.x||x.d||'')}
 var CQ='برای هشدار حتی وقتی برنامه بسته است، در تقویم گوشی هم ثبت شود؟';
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
-chk();render();
+licInit();chk();render();
 </script>
 </body>
 </html>
